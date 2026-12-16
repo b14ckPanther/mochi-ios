@@ -68,6 +68,14 @@ final class Coach {
         g.set(Date.now.dayKey, forKey: "updatedDay")
         g.set(stats.level, forKey: "level")
         g.set(todayLesson.title, forKey: "todayTitle")
+        g.set(stats.doneToday, forKey: "doneToday")
+        // the last seven days, oldest first: did each one meet the daily goal?
+        let cal = Calendar.current
+        let week = (0..<7).reversed().map { back -> Bool in
+            let d = cal.date(byAdding: .day, value: -back, to: .now)!
+            return (stats.perDay[d.dayKey] ?? 0) >= Stats.dailyGoal
+        }
+        g.set(week, forKey: "week")
         WidgetCenter.shared.reloadAllTimelines()
     }
 
