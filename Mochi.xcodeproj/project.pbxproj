@@ -7,10 +7,15 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		04753BFD80FA518D5DEF3A2A /* giggle.wav in Resources */ = {isa = PBXBuildFile; fileRef = D67A1DEA41B1469E2474CF48 /* giggle.wav */; };
 		05DCF10341A71CF5A795A050 /* Coach.swift in Sources */ = {isa = PBXBuildFile; fileRef = F87054947BE33455990E135D /* Coach.swift */; };
 		0CC68D7FCB24E5DCAD9C7049 /* Content.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB1D293E06EB117F82228A9D /* Content.swift */; };
 		1593852081EA17C60AA5CFD0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CB3B4CF27E2F3848A46E5F52 /* Assets.xcassets */; };
+		16B6AA6BBBEDBD017DE7D16A /* hint.wav in Resources */ = {isa = PBXBuildFile; fileRef = 59DE532CBF0572ADB43850EA /* hint.wav */; };
+		24641C72250256305156D104 /* xp.wav in Resources */ = {isa = PBXBuildFile; fileRef = 3491317F12A71E80ACA61F84 /* xp.wav */; };
+		25CECC9C5BC88B9F1679F298 /* sad.wav in Resources */ = {isa = PBXBuildFile; fileRef = 832D07B4E2DCC8C84D543478 /* sad.wav */; };
 		27FB94EE2D365B611D4F4963 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E84018725345F643DB37C109 /* Assets.xcassets */; };
+		2E8563973E6BE2371E134C1C /* levelUp.wav in Resources */ = {isa = PBXBuildFile; fileRef = C74A5E05DE806B116A2728EF /* levelUp.wav */; };
 		326A8576882380B4EE88FB2B /* MochiStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56F46379C78091EDF35591D1 /* MochiStage.swift */; };
 		3AE98851F396F53EB2C74E35 /* RichText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08FB75224D5DC109C686A06D /* RichText.swift */; };
 		40883BA76DB9F392B17606CA /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A8C907B36566705FFE32DA1F /* PrivacyInfo.xcprivacy */; };
@@ -18,23 +23,40 @@
 		428F0BFBDF705B9D327099CD /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3677ECCEADAF1F449D4DBE49 /* SettingsView.swift */; };
 		43372D49FEC9D2DCA58B0439 /* MochiModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77DDD6DF60FD594A02CDA38B /* MochiModel.swift */; };
 		4806E1EF4D541F633A343308 /* Account.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2655088E9CAC9BAE07A6EB2C /* Account.swift */; };
+		4D9FCCA8003424E9815D6D24 /* card.wav in Resources */ = {isa = PBXBuildFile; fileRef = 039470B5C935FA047D105DD4 /* card.wav */; };
+		4EFCF05D282D34E304686B78 /* pass.wav in Resources */ = {isa = PBXBuildFile; fileRef = 20CF85A5E7B4063B00F2A0FA /* pass.wav */; };
+		5013F715875B3260F5DF1D87 /* open.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1B8DD1340C425327EE86EF75 /* open.wav */; };
 		549F8A865DDBCF871ED41082 /* practice.json in Resources */ = {isa = PBXBuildFile; fileRef = 272C0E039389DB30728124B7 /* practice.json */; };
+		5752FE3B21BE2D3DC8741AFF /* nervous.wav in Resources */ = {isa = PBXBuildFile; fileRef = CAEAE62A6884C792A62C059A /* nervous.wav */; };
+		5B5437C34CA7097678B907EC /* click.wav in Resources */ = {isa = PBXBuildFile; fileRef = 8172076425C476BB02D64675 /* click.wav */; };
+		60AEA30626B2A8307659C89F /* tick.wav in Resources */ = {isa = PBXBuildFile; fileRef = 313ACF10F40E77099D79721C /* tick.wav */; };
+		61450969EEAD1FAF0DC82101 /* snore.wav in Resources */ = {isa = PBXBuildFile; fileRef = 05A0A5F4B86748DC1F5955E3 /* snore.wav */; };
 		6230BBF0A28E68D7FFB997FB /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35545362F8E8F70BC59BEB07 /* Models.swift */; };
 		6284ADED26A526D20BD6EA54 /* mochi.bin in Resources */ = {isa = PBXBuildFile; fileRef = 32E2B35443D06E8E80A818BA /* mochi.bin */; };
 		6A1894C2A6C39F982972FF4F /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13990F28EED78E8641C16FDF /* HomeView.swift */; };
 		6F47CE3DC3732E93F680C2BB /* MochiWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0EFCE4B9FAFC558793B5FD28 /* MochiWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		777E382F29AC7381C0EBE451 /* type.wav in Resources */ = {isa = PBXBuildFile; fileRef = B7E5B6C27C5C88096263424B /* type.wav */; };
 		7FEA23F2B8F3E6FEBFDC5EFD /* PracticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BF6AFDDE381A1C0C8B6773B /* PracticeView.swift */; };
 		85AF4B01A6A8B408F7E7127F /* MochiMaterials.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A24E8D2789E959F14CBB5F /* MochiMaterials.swift */; };
+		8FBCFCD684203353AE77CD6A /* pet.wav in Resources */ = {isa = PBXBuildFile; fileRef = AA847C709A56EF83AFA4B2E6 /* pet.wav */; };
+		9358EFB55BC6FCBD40C9EF6C /* slow.wav in Resources */ = {isa = PBXBuildFile; fileRef = 9EC78AEA7507E655B5D6551D /* slow.wav */; };
 		9AF4E2E308F08FC2861FCC5F /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9497C5C1F37E0BE7FB0782B7 /* Theme.swift */; };
+		A5C6A370084C635176F45D27 /* Sound.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CFBB7AA7460851F50966796 /* Sound.swift */; };
 		A6E878411FACC24623D292C6 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 2E04C6B0EBD3CA024C579F8A /* PrivacyInfo.xcprivacy */; };
 		A94407C4113E1256E5F3F1F1 /* MochiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA3F1395EE67A18D2E6F46EF /* MochiApp.swift */; };
 		AEF6DC584069B1873D07A580 /* content.json in Resources */ = {isa = PBXBuildFile; fileRef = DB19C9EB28359AD820DBFE1E /* content.json */; };
+		B7F04168FDD974B70325C305 /* poke.wav in Resources */ = {isa = PBXBuildFile; fileRef = 222552F95D9044EF4AF8E711 /* poke.wav */; };
 		BD4672611EA15781A10078B0 /* MochiExtras.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C058EC0CE47DAB5F9B0C372 /* MochiExtras.swift */; };
 		C1502460360A5A214BA7AE2A /* AssetRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3496F59C3339E19DDB27CB30 /* AssetRenderer.swift */; };
+		D1A24FE1946596DBFE92D3B1 /* whoosh.wav in Resources */ = {isa = PBXBuildFile; fileRef = 098C7178CFBC2B449F99391B /* whoosh.wav */; };
+		D233662F055C29A71019D8A0 /* fail.wav in Resources */ = {isa = PBXBuildFile; fileRef = 8F2728E628DEA8F4041FF323 /* fail.wav */; };
+		D5F7DEFCF2E3E42A4BFC0D33 /* close.wav in Resources */ = {isa = PBXBuildFile; fileRef = 220CC43CDFF35BC1631EB46C /* close.wav */; };
 		D6F6BD68E65B67B3D5B1A3D2 /* SessionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7150D3633D5F9D679F51850C /* SessionView.swift */; };
 		D7B4EACF6FE918A2E1C095B3 /* MochiWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB7C2C6ACBBB0F2337504A8 /* MochiWidget.swift */; };
 		DA65A937882F8F3E3A3AEDCB /* Practice.swift in Sources */ = {isa = PBXBuildFile; fileRef = B216834AA0BEC598F66D3E57 /* Practice.swift */; };
 		DC824BB0C208241B66E8AA5B /* privacy.md in Resources */ = {isa = PBXBuildFile; fileRef = 3D949015FE2D18521DBAC924 /* privacy.md */; };
+		DD55B4C14F199DFC98CEF7D9 /* allPass.wav in Resources */ = {isa = PBXBuildFile; fileRef = BB76E12E7D4BCA32619F07F2 /* allPass.wav */; };
+		DDC550686AC7E302A171B7F7 /* purr.wav in Resources */ = {isa = PBXBuildFile; fileRef = B3AA45DBF43DA2F653D0E5DA /* purr.wav */; };
 		F041E56FC55180F7354D5E3C /* ProgressScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEF6352458D423EB9472792E /* ProgressScreen.swift */; };
 		FADB2CAD6549C3333AF03C3E /* MochiBrain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DE44FBF3FB06458D0FB7E91 /* MochiBrain.swift */; };
 		FD4E5649432ACBBE07AD7AE3 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 807B9B85C58642DE4278AD21 /* OnboardingView.swift */; };
@@ -65,17 +87,26 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		039470B5C935FA047D105DD4 /* card.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = card.wav; sourceTree = "<group>"; };
+		05A0A5F4B86748DC1F5955E3 /* snore.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = snore.wav; sourceTree = "<group>"; };
 		08FB75224D5DC109C686A06D /* RichText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RichText.swift; sourceTree = "<group>"; };
+		098C7178CFBC2B449F99391B /* whoosh.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = whoosh.wav; sourceTree = "<group>"; };
 		0EFCE4B9FAFC558793B5FD28 /* MochiWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = MochiWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		13990F28EED78E8641C16FDF /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		1579413E402CF3460BB31691 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		19D8E27199FF56C9F0DB8E3B /* Preview.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Preview.entitlements; sourceTree = "<group>"; };
+		1B8DD1340C425327EE86EF75 /* open.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = open.wav; sourceTree = "<group>"; };
 		1E5708D9AFC95C265FAC44A8 /* Mochi.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Mochi.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		20CF85A5E7B4063B00F2A0FA /* pass.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = pass.wav; sourceTree = "<group>"; };
+		220CC43CDFF35BC1631EB46C /* close.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = close.wav; sourceTree = "<group>"; };
+		222552F95D9044EF4AF8E711 /* poke.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = poke.wav; sourceTree = "<group>"; };
 		2655088E9CAC9BAE07A6EB2C /* Account.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Account.swift; sourceTree = "<group>"; };
 		272C0E039389DB30728124B7 /* practice.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = practice.json; sourceTree = "<group>"; };
 		2DE44FBF3FB06458D0FB7E91 /* MochiBrain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MochiBrain.swift; sourceTree = "<group>"; };
 		2E04C6B0EBD3CA024C579F8A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		313ACF10F40E77099D79721C /* tick.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = tick.wav; sourceTree = "<group>"; };
 		32E2B35443D06E8E80A818BA /* mochi.bin */ = {isa = PBXFileReference; lastKnownFileType = archive.macbinary; path = mochi.bin; sourceTree = "<group>"; };
+		3491317F12A71E80ACA61F84 /* xp.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = xp.wav; sourceTree = "<group>"; };
 		3496F59C3339E19DDB27CB30 /* AssetRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetRenderer.swift; sourceTree = "<group>"; };
 		35545362F8E8F70BC59BEB07 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		3677ECCEADAF1F449D4DBE49 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -84,19 +115,32 @@
 		4C9DE89FB665C16BF6A006A4 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		5099E14B610FB61C5AF29F5F /* Mochi.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Mochi.entitlements; sourceTree = "<group>"; };
 		56F46379C78091EDF35591D1 /* MochiStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MochiStage.swift; sourceTree = "<group>"; };
+		59DE532CBF0572ADB43850EA /* hint.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = hint.wav; sourceTree = "<group>"; };
+		6CFBB7AA7460851F50966796 /* Sound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sound.swift; sourceTree = "<group>"; };
 		7150D3633D5F9D679F51850C /* SessionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionView.swift; sourceTree = "<group>"; };
 		7447580F453F55B71C22824C /* Widget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Widget.entitlements; sourceTree = "<group>"; };
 		77DDD6DF60FD594A02CDA38B /* MochiModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MochiModel.swift; sourceTree = "<group>"; };
 		807B9B85C58642DE4278AD21 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		8172076425C476BB02D64675 /* click.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = click.wav; sourceTree = "<group>"; };
+		832D07B4E2DCC8C84D543478 /* sad.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sad.wav; sourceTree = "<group>"; };
+		8F2728E628DEA8F4041FF323 /* fail.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = fail.wav; sourceTree = "<group>"; };
 		8FF5DF9352E4CD6C799A1421 /* PrivacyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyView.swift; sourceTree = "<group>"; };
 		9497C5C1F37E0BE7FB0782B7 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		9BF6AFDDE381A1C0C8B6773B /* PracticeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeView.swift; sourceTree = "<group>"; };
+		9EC78AEA7507E655B5D6551D /* slow.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = slow.wav; sourceTree = "<group>"; };
 		A8C907B36566705FFE32DA1F /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		AA847C709A56EF83AFA4B2E6 /* pet.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = pet.wav; sourceTree = "<group>"; };
 		AEF6352458D423EB9472792E /* ProgressScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressScreen.swift; sourceTree = "<group>"; };
 		B216834AA0BEC598F66D3E57 /* Practice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Practice.swift; sourceTree = "<group>"; };
+		B3AA45DBF43DA2F653D0E5DA /* purr.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = purr.wav; sourceTree = "<group>"; };
+		B7E5B6C27C5C88096263424B /* type.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = type.wav; sourceTree = "<group>"; };
+		BB76E12E7D4BCA32619F07F2 /* allPass.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = allPass.wav; sourceTree = "<group>"; };
 		BBB7C2C6ACBBB0F2337504A8 /* MochiWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MochiWidget.swift; sourceTree = "<group>"; };
 		C1A24E8D2789E959F14CBB5F /* MochiMaterials.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MochiMaterials.swift; sourceTree = "<group>"; };
+		C74A5E05DE806B116A2728EF /* levelUp.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = levelUp.wav; sourceTree = "<group>"; };
+		CAEAE62A6884C792A62C059A /* nervous.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = nervous.wav; sourceTree = "<group>"; };
 		CB3B4CF27E2F3848A46E5F52 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D67A1DEA41B1469E2474CF48 /* giggle.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = giggle.wav; sourceTree = "<group>"; };
 		DB19C9EB28359AD820DBFE1E /* content.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = content.json; sourceTree = "<group>"; };
 		DE6AB76267C1B0A5DBA096ED /* Preview.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Preview.entitlements; sourceTree = "<group>"; };
 		E84018725345F643DB37C109 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -184,6 +228,7 @@
 				272C0E039389DB30728124B7 /* practice.json */,
 				3D949015FE2D18521DBAC924 /* privacy.md */,
 				2E04C6B0EBD3CA024C579F8A /* PrivacyInfo.xcprivacy */,
+				EC7D40E4E807E914AEE227AB /* Sounds */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -199,6 +244,7 @@
 				08FB75224D5DC109C686A06D /* RichText.swift */,
 				7150D3633D5F9D679F51850C /* SessionView.swift */,
 				3677ECCEADAF1F449D4DBE49 /* SettingsView.swift */,
+				6CFBB7AA7460851F50966796 /* Sound.swift */,
 				9497C5C1F37E0BE7FB0782B7 /* Theme.swift */,
 			);
 			path = UI;
@@ -211,6 +257,34 @@
 				0EFCE4B9FAFC558793B5FD28 /* MochiWidget.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		EC7D40E4E807E914AEE227AB /* Sounds */ = {
+			isa = PBXGroup;
+			children = (
+				BB76E12E7D4BCA32619F07F2 /* allPass.wav */,
+				039470B5C935FA047D105DD4 /* card.wav */,
+				8172076425C476BB02D64675 /* click.wav */,
+				220CC43CDFF35BC1631EB46C /* close.wav */,
+				8F2728E628DEA8F4041FF323 /* fail.wav */,
+				D67A1DEA41B1469E2474CF48 /* giggle.wav */,
+				59DE532CBF0572ADB43850EA /* hint.wav */,
+				C74A5E05DE806B116A2728EF /* levelUp.wav */,
+				CAEAE62A6884C792A62C059A /* nervous.wav */,
+				1B8DD1340C425327EE86EF75 /* open.wav */,
+				20CF85A5E7B4063B00F2A0FA /* pass.wav */,
+				AA847C709A56EF83AFA4B2E6 /* pet.wav */,
+				222552F95D9044EF4AF8E711 /* poke.wav */,
+				B3AA45DBF43DA2F653D0E5DA /* purr.wav */,
+				832D07B4E2DCC8C84D543478 /* sad.wav */,
+				9EC78AEA7507E655B5D6551D /* slow.wav */,
+				05A0A5F4B86748DC1F5955E3 /* snore.wav */,
+				313ACF10F40E77099D79721C /* tick.wav */,
+				B7E5B6C27C5C88096263424B /* type.wav */,
+				098C7178CFBC2B449F99391B /* whoosh.wav */,
+				3491317F12A71E80ACA61F84 /* xp.wav */,
+			);
+			path = Sounds;
 			sourceTree = "<group>";
 		};
 		F3CC5B4F7FE468EA902F7813 /* Content */ = {
@@ -318,10 +392,31 @@
 			files = (
 				27FB94EE2D365B611D4F4963 /* Assets.xcassets in Resources */,
 				A6E878411FACC24623D292C6 /* PrivacyInfo.xcprivacy in Resources */,
+				DD55B4C14F199DFC98CEF7D9 /* allPass.wav in Resources */,
+				4D9FCCA8003424E9815D6D24 /* card.wav in Resources */,
+				5B5437C34CA7097678B907EC /* click.wav in Resources */,
+				D5F7DEFCF2E3E42A4BFC0D33 /* close.wav in Resources */,
 				AEF6DC584069B1873D07A580 /* content.json in Resources */,
+				D233662F055C29A71019D8A0 /* fail.wav in Resources */,
+				04753BFD80FA518D5DEF3A2A /* giggle.wav in Resources */,
+				16B6AA6BBBEDBD017DE7D16A /* hint.wav in Resources */,
+				2E8563973E6BE2371E134C1C /* levelUp.wav in Resources */,
 				6284ADED26A526D20BD6EA54 /* mochi.bin in Resources */,
+				5752FE3B21BE2D3DC8741AFF /* nervous.wav in Resources */,
+				5013F715875B3260F5DF1D87 /* open.wav in Resources */,
+				4EFCF05D282D34E304686B78 /* pass.wav in Resources */,
+				8FBCFCD684203353AE77CD6A /* pet.wav in Resources */,
+				B7F04168FDD974B70325C305 /* poke.wav in Resources */,
 				549F8A865DDBCF871ED41082 /* practice.json in Resources */,
 				DC824BB0C208241B66E8AA5B /* privacy.md in Resources */,
+				DDC550686AC7E302A171B7F7 /* purr.wav in Resources */,
+				25CECC9C5BC88B9F1679F298 /* sad.wav in Resources */,
+				9358EFB55BC6FCBD40C9EF6C /* slow.wav in Resources */,
+				61450969EEAD1FAF0DC82101 /* snore.wav in Resources */,
+				60AEA30626B2A8307659C89F /* tick.wav in Resources */,
+				777E382F29AC7381C0EBE451 /* type.wav in Resources */,
+				D1A24FE1946596DBFE92D3B1 /* whoosh.wav in Resources */,
+				24641C72250256305156D104 /* xp.wav in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -352,6 +447,7 @@
 				3AE98851F396F53EB2C74E35 /* RichText.swift in Sources */,
 				D6F6BD68E65B67B3D5B1A3D2 /* SessionView.swift in Sources */,
 				428F0BFBDF705B9D327099CD /* SettingsView.swift in Sources */,
+				A5C6A370084C635176F45D27 /* Sound.swift in Sources */,
 				9AF4E2E308F08FC2861FCC5F /* Theme.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -58,7 +58,7 @@ struct HomeView: View {
             // later launches: a quick hop into place, never blocking anything
             if !HomeView.hopped, !reduceMotion { runtime.send { $0.hopIn() } }
             HomeView.hopped = true
-            runtime.onEvent = { Haptics.mochi($0) }
+            runtime.onEvent = { Haptics.mochi($0); Sound.mochi($0) }
             bubble = greetingLine
             lastTouch = .now
             if let k = UserDefaults.standard.string(forKey: "shotSession") {

@@ -208,7 +208,7 @@ struct SessionView: View {
             results.append(right)
         }
         coach.record(card, correct: right)
-        Haptics.answer(right)
+        Haptics.answer(right); Sound.answer(right)
         let streak = results.reversed().prefix { $0 }.count
         if right {
             react(streak >= 3 ? .laugh : .happy, for: 2.4)
