@@ -21,7 +21,7 @@ Walks the App Store Review Guidelines section by section, as they stood in Decem
 | 1.2 User-generated content | N/A | Users can't post, share or message. |
 | 1.3 Kids category | N/A | Not in the Kids category. Students and adults; rated 4+. |
 | 1.4 Physical harm | N/A | No health, medical or physical content. |
-| 1.5 Developer information | ✅ 👉 | Support URL: host `docs/site/support.html`. Replace `CONTACT_EMAIL` in `docs/support.md`, then run `python3 tools/build-site.py`. |
+| 1.5 Developer information | ✅ | Support URL: https://mochi.darb.co.il/ios/support, with a contact email. |
 | 1.6 Data security | ✅ | The Apple user id is in the Keychain (`Keychain` in `Account.swift`). Sync uses CloudKit's private database. Everything goes over HTTPS. |
 | 1.7 Reporting criminal activity | N/A | |
 
@@ -81,7 +81,7 @@ Walks the App Store Review Guidelines section by section, as they stood in Decem
 
 | Guideline | Status | Evidence |
 |---|---|---|
-| 5.1.1(i) Privacy policy | ✅ 👉 | In the app: Settings › Privacy policy (bundled, works offline: `PrivacyView`). 👉 Host `docs/site/privacy.html` and enter its URL in App Store Connect. |
+| 5.1.1(i) Privacy policy | ✅ 👉 | In the app: Settings › Privacy policy (bundled, works offline: `PrivacyView`). Hosted at https://mochi.darb.co.il/ios/privacy. |
 | 5.1.1(ii) Permission / consent | ✅ | No permissions requested. Nothing is asked at launch. |
 | 5.1.1(iii) Data minimisation | ✅ | Only the name scope is requested; email is not. |
 | 5.1.1(iv) Access without login | ✅ | Every feature works signed out. |
@@ -165,7 +165,7 @@ Result: **4+**. Category: Education. Kids category: **No**.
 
 1. Sign Xcode in with the team account, register the capabilities and archive the full build (README).
 2. Merge OA-Tutor PRs #48 (revoke) and #49 (app mode), and set the four `APPLE_*` variables in Vercel.
-3. Host `docs/site/privacy.html` and `docs/site/support.html`, then enter their URLs. Fill in `CONTACT_EMAIL` first.
+3. Enter the support URL (https://mochi.darb.co.il/ios/support) and the privacy policy URL (https://mochi.darb.co.il/ios/privacy).
 4. In App Store Connect:
    - upload the screenshots from `media/appstore/`;
    - fill in the age rating and privacy answers above;

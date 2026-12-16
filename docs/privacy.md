@@ -7,7 +7,7 @@ Mochi is a practice app for coding assessments. It is built to know as little ab
 ## What Mochi keeps
 
 - **Your practice progress**: which cards you answered, whether you got them right, and when. This is how your streak, level and progress work.
-- **Your settings**, such as whether haptics are on.
+- **Your settings**, such as whether sounds and haptics are on.
 
 Both stay **on your device**. Mochi has no analytics, no ads, no tracking and no third-party code.
 
@@ -39,4 +39,4 @@ If this policy changes, the new version will appear here and in the app, with a 
 
 ## Contact
 
-Questions about privacy: use the contact details on Mochi's App Store page.
+Questions about privacy: nouraldenmousa.is@gmail.com

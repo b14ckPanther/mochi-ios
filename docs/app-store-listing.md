@@ -43,9 +43,9 @@ And Mochi is more than a mascot. Pet its head, poke its tummy, flick its sprout.
 
 **What's new (1.0):** First release.
 
-**Support URL:** host `docs/site/support.html`, for example at `https://mochi.darb.co.il/ios/support`
+**Support URL:** https://mochi.darb.co.il/ios/support
 
-**Privacy policy URL:** host `docs/site/privacy.html`, for example at `https://mochi.darb.co.il/ios/privacy`
+**Privacy policy URL:** https://mochi.darb.co.il/ios/privacy
 
 **Marketing URL** (optional): https://mochi.darb.co.il
 
