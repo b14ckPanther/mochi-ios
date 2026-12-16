@@ -8,7 +8,7 @@ enum PracticeItem: Hashable {
 /// Patterns and warm-ups. A sidebar and detail on iPad, a stack on iPhone.
 struct PracticeView: View {
     @Environment(Coach.self) private var coach
-    @State private var selection: PracticeItem?
+    @State private var selection: PracticeItem? = UserDefaults.standard.string(forKey: "shotLesson").map { .lesson($0) }
     @State private var visibility: NavigationSplitViewVisibility = .all
 
     var body: some View {
@@ -121,7 +121,7 @@ struct LessonView: View {
         .background(Color(uiColor: .systemBackground))
         .fullScreenCover(item: $session) { s in SessionView(title: s.title, cards: s.cards) }
         .sheet(item: $web) { SafariView(url: $0).ignoresSafeArea() }
-        .onAppear { hintsShown = UserDefaults.standard.integer(forKey: hintsKey) }
+        .onAppear { hintsShown = max(UserDefaults.standard.integer(forKey: hintsKey), UserDefaults.standard.integer(forKey: "shotHints")) }
     }
 
     private var header: some View {
@@ -183,14 +183,11 @@ struct LessonView: View {
     private var handoff: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Solve it in full").font(.title3.weight(.bold)).accessibilityAddTraits(.isHeader)
-            Text("Writing and running code needs a keyboard and a real editor. Open the full lesson on the web, where your code runs against the hidden tests.")
+            Text("Optional. To write and run your own code against hidden tests, open the full lesson in the browser.")
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
                 Button { web = Web.learn } label: { Label("Open mochi.darb.co.il", systemImage: "safari") }
                     .buttonStyle(.borderedProminent).tint(Color.mochiDeep)
-                Button { web = Web.leetcode(lesson.like.slug) } label: { Text("LeetCode \(lesson.like.number)") }
-                    .buttonStyle(.bordered).tint(Color.mochiDeep)
-                    .accessibilityLabel("Similar problem: LeetCode \(lesson.like.number), \(lesson.like.title)")
             }
         }
         .padding(18)

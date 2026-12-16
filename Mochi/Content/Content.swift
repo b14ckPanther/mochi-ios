@@ -8,7 +8,6 @@ struct Block: Codable, Hashable, Sendable {
 }
 
 struct Lesson: Codable, Identifiable, Hashable, Sendable {
-    struct Like: Codable, Hashable, Sendable { var number: Int; var title: String; var slug: String }
     struct Quiz: Codable, Hashable, Sendable { var question: String; var options: [String]; var answer: Int; var why: String }
     struct Complexity: Codable, Hashable, Sendable { var brute: String; var best: String; var say: String }
     var id: String
@@ -16,7 +15,6 @@ struct Lesson: Codable, Identifiable, Hashable, Sendable {
     var title: String
     var pattern: String
     var difficulty: String
-    var like: Like
     var why: String
     var idea: [Block]
     var statement: [Block]

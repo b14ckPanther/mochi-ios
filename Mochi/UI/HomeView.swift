@@ -17,6 +17,8 @@ struct HomeView: View {
     @AppStorage("touchedMochi") private var touchedMochi = false
 
     private let sleepAfter: TimeInterval = 120
+    @MainActor static var hopped = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
@@ -50,6 +52,10 @@ struct HomeView: View {
                 .onDisappear { afterSession() }
         }
         .onAppear {
+            // later launches: a quick hop into place, never blocking anything
+            if !HomeView.hopped, !reduceMotion { runtime.send { $0.hopIn() } }
+            HomeView.hopped = true
+            runtime.onEvent = { Haptics.mochi($0) }
             bubble = greetingLine
             lastTouch = .now
             if let k = UserDefaults.standard.string(forKey: "shotSession") {

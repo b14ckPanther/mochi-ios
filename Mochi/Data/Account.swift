@@ -1,4 +1,5 @@
 import AuthenticationServices
+import CloudKit
 import Foundation
 import Observation
 import Security
@@ -17,6 +18,10 @@ final class Account {
     private(set) var syncUnavailable = false
 
     static let cloudContainer = "iCloud.dev.zangeel.mochi"
+    /// Mochi's server endpoint that revokes Sign in with Apple tokens (spec: docs/apple-revoke-endpoint.md).
+    static let revokeURL = URL(string: "https://mochi.darb.co.il/api/apple/revoke")!
+
+    enum DeletionResult: Equatable { case revoked, deletedButNotRevoked }
     var signedIn: Bool { userID != nil }
 
     init() {
@@ -54,6 +59,7 @@ final class Account {
     func handle(_ result: Result<ASAuthorization, any Error>) {
         guard case .success(let auth) = result, let cred = auth.credential as? ASAuthorizationAppleIDCredential else { return }
         Keychain.write("appleUserID", cred.user)
+        // The code at sign-in expires in minutes, so deletion asks Apple for a fresh one instead of storing it.
         if let n = cred.fullName?.givenName, !n.isEmpty {
             UserDefaults.standard.set(n, forKey: "appleName")
             name = n
@@ -79,19 +85,54 @@ final class Account {
         container = c
     }
 
-    /// Deletes the account: every attempt in the synced store (which iCloud then removes from the
-    /// user's other devices), the copy on this device, and the sign-in itself.
-    func deleteAccount() {
+    /// Deletes the account. Revokes the Sign in with Apple tokens through Mochi's server using a fresh
+    /// authorization code, then erases everything whatever the server says: progress here and in iCloud,
+    /// the keychain item and every setting. The app returns to its first-run state.
+    func deleteAccount(authorizationCode: String?) async -> DeletionResult {
+        var revoked = false
+        if let code = authorizationCode {
+            revoked = await Self.revoke(code: code)
+        }
         Self.wipe(container)
         let (local, _) = Self.makeContainer(synced: false)
         Self.wipe(local)
+        await Self.deleteCloudZone()
         Keychain.delete("appleUserID")
-        UserDefaults.standard.removeObject(forKey: "appleName")
-        Coach.resetLocalState()
+        Self.clearDefaults()
         userID = nil
         name = nil
         syncUnavailable = false
         container = local
+        return revoked ? .revoked : .deletedButNotRevoked
+    }
+
+    /// For people who never signed in: erase everything on this device.
+    func eraseLocalData() {
+        Self.wipe(container)
+        Self.clearDefaults()
+    }
+
+    private static func revoke(code: String) async -> Bool {
+        var req = URLRequest(url: revokeURL, timeoutInterval: 15)
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = try? JSONEncoder().encode(["authorizationCode": code, "bundleId": Bundle.main.bundleIdentifier ?? ""])
+        guard let (data, resp) = try? await URLSession.shared.data(for: req), (resp as? HTTPURLResponse)?.statusCode == 200 else { return false }
+        return (try? JSONDecoder().decode([String: Bool].self, from: data))?["revoked"] == true
+    }
+
+    /// SwiftData keeps synced records in this zone of the user's private database. Removing it removes
+    /// the copy in iCloud even if the device never syncs again.
+    private static func deleteCloudZone() async {
+        guard FileManager.default.ubiquityIdentityToken != nil else { return }
+        let db = CKContainer(identifier: cloudContainer).privateCloudDatabase
+        _ = try? await db.deleteRecordZone(withID: CKRecordZone.ID(zoneName: "com.apple.coredata.cloudkit.zone", ownerName: CKCurrentUserDefaultName))
+    }
+
+    private static func clearDefaults() {
+        if let id = Bundle.main.bundleIdentifier { UserDefaults.standard.removePersistentDomain(forName: id) }
+        UserDefaults(suiteName: Coach.appGroup)?.removePersistentDomain(forName: Coach.appGroup)
+        Coach.resetLocalState()
     }
 
     /// Clears progress but keeps the account.

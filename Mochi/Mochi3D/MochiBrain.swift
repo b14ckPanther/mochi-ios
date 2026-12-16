@@ -11,7 +11,7 @@ enum ParticleKind: CaseIterable { case heart, confetti, spark, puff }
 enum TouchZone { case head, body, sprout }
 
 /// Things the brain tells the app about, so it can answer with haptics.
-enum MochiEvent: Sendable { case poke, flick, pet, giggle, dizzy, celebrate, wobble, heart }
+enum MochiEvent: Sendable { case poke, flick, pet, giggle, dizzy, celebrate, wobble, heart, land, bloom, wave }
 
 // ------------------------------------------------------------------ poses
 
@@ -58,9 +58,10 @@ private let POSES: [MochiMood: Pose] = [
     .sleep: BASE.with([.eyeH: 0.09, .eyeW: 1.18, .eyeY: -0.035, .gazeY: -0.5, .crouch: 0.75, .squash: 0.07, .pitch: 0.16, .roll: 0.09, .armL: -0.9, .armR: -0.9, .bend: 1.35, .lean: 0.35, .glow: 0.22, .spin: 0.03, .star: 0.8, .breath: 0.16, .breathAmp: 2.6, .yaw: 0]),
 ]
 
-private enum ActId { case celebrate, nod, startle, sheepish, dizzy, annoyed, giggle, whoa, look, yawn, tap, sneeze }
+private enum ActId { case celebrate, nod, startle, sheepish, dizzy, annoyed, giggle, whoa, look, yawn, tap, sneeze, land, wave, hop }
 private let ACT_LEN: [ActId: Float] = [
     .celebrate: 1.5, .nod: 1.7, .startle: 0.5, .sheepish: 1.3, .dizzy: 1.8, .annoyed: 1.4, .giggle: 1.0, .whoa: 0.6, .look: 2.7, .yawn: 2.9, .tap: 2.3, .sneeze: 1.9,
+    .land: 1.3, .wave: 1.7, .hop: 0.7,
 ]
 private let QUIRKS: [ActId] = [.look, .yawn, .tap, .sneeze]
 private let BARS: [Ch: Float] = [.chev: 0, .arc: 0, .round: 0, .swirl: 0, .eyeRot: 0, .eyeTilt: 0, .eyeH: 1, .eyeW: 1]
@@ -192,6 +193,9 @@ final class MochiBrain {
     private var headLift: Float = 0
     private var headVx: Float = 0
     private var headVy: Float = 0
+    /// Falling in from above for the intro: start time, height, fall time.
+    private var drop: (at: Float, height: Float, fall: Float)?
+    private var dropY: Float = 0
     private var stemA = SIMD3<Float>(0, 0, 0)
     private var stemB = SIMD3<Float>(0, 0, 0)
 
@@ -288,6 +292,19 @@ final class MochiBrain {
         }
         jTarget = (0, 0, 0)
     }
+
+    /// Intro: Mochi falls in from `height` and lands with a squash, a puff and a burst from the sprout.
+    func dropIn(height: Float = 2.6, fall: Float = 0.55) {
+        drop = (now, height, fall)
+        dropY = height
+        act = nil
+    }
+
+    /// Intro: a wave with the right arm.
+    func wave() { start(.wave, 1) }
+
+    /// Later launches: a small hop into place.
+    func hopIn() { start(.hop, 1) }
 
     /// Hands-free versions for VoiceOver actions and the keyboard.
     func pokeNow() { poke(0.2) }
@@ -565,6 +582,25 @@ final class MochiBrain {
             start(id, Bool.random() ? -1 : 1)
         }
 
+        // ---- falling in
+        if let d = drop {
+            let u = (t - d.at) / d.fall
+            if u >= 1 {
+                drop = nil
+                dropY = 0
+                jStretch.v += 5.5 * mix(0.4, 1, m)
+                start(.land, 1)
+                emit(.puff, parts.root.simdConvertPosition([0, 0.08, 0.25], to: nil), 2, 0)
+                onEvent(.land)
+            } else {
+                dropY = d.height * (1 - u * u)
+                // stretched tall while falling
+                fx.squash -= 0.12 * u * m
+                p[.eyeW] -= 0.06 * u
+                lastTouch = t
+            }
+        }
+
         // ---- acts
         if act != nil { runAct(dt, &fx) }
 
@@ -733,6 +769,40 @@ final class MochiBrain {
                 sBx.v += 12
                 emit(.spark, parts.star.simdWorldPosition, 1, 0)
             }
+        case .land:
+            // squash on impact, then a burst from the sprout and pleased eyes
+            p[.squash] += 0.22 * win(u, 0, 0.32, 0.08)
+            p[.crouch] += 0.7 * win(u, 0, 0.35, 0.1)
+            p[.armL] = mix(p[.armL], 0.5, win(u, 0.0, 0.5, 0.1))
+            p[.armR] = mix(p[.armR], 0.5, win(u, 0.0, 0.5, 0.1))
+            mixTo(&p, BARS.merging([.round: 1]) { $1 }, win(u, 0.0, 0.4, 0.06))
+            mixTo(&p, BARS.merging([.arc: 1, .eyeRot: 1]) { $1 }, win(u, 0.42, 1.3, 0.15))
+            if u > 0.35 {
+                p[.glow] += 2.2 * exp(-(u - 0.35) * 2.6)
+                p[.spin] += 12 * exp(-(u - 0.35) * 2)
+                p[.star] += 0.55 * exp(-(u - 0.35) * 3.2)
+            }
+            once(0.38) { [self] in
+                emit(.spark, parts.star.simdWorldPosition, 6, 0)
+                emit(.confetti, headTop(), m < 1 ? 4 : 12, 0)
+                onEvent(.bloom)
+            }
+        case .wave:
+            let e = win(u, 0, 1.7, 0.25)
+            p[.armR] = mix(p[.armR], 1.25, e)
+            fx.armR += 0.32 * sin(u * TAU * 2.6) * e * mix(0.3, 1, m)
+            p[.extR] += 0.12 * e
+            p[.roll] -= 0.05 * e
+            mixTo(&p, BARS.merging([.arc: 1, .eyeRot: 1]) { $1 }, e)
+            p[.spin] += 1.5 * e
+            once(0.2) { [self] in onEvent(.wave) }
+        case .hop:
+            fx.y += 0.13 * hop(u, 0.08, 0.36) * mix(0.3, 1, m)
+            fx.air = hop(u, 0.08, 0.36) * 0.6
+            p[.squash] += 0.12 * win(u, 0, 0.1, 0.04) + 0.14 * win(u, 0.42, 0.56, 0.04)
+            mixTo(&p, BARS.merging([.arc: 1, .eyeRot: 1]) { $1 }, win(u, 0.1, 0.7, 0.1))
+            p[.glow] += 0.8 * bell(u, 0.3, 0.15)
+            p[.spin] += 4 * bell(u, 0.3, 0.2)
         }
 
         if u >= ACT_LEN[a.id]! {
@@ -753,7 +823,7 @@ final class MochiBrain {
         // root: rocking and jumping carry the feet with them
         let x = fx.x
         let y = max(0, fx.y)
-        P.root.simdPosition = [x, y, 0]
+        P.root.simdPosition = [x, y + dropY, 0]
         P.root.simdOrientation = eulerXYZ(0, o[.yaw] + fx.yaw, o[.rootRoll] + fx.rootRoll)
 
         // body: squash and stretch from the base, leaning over planted feet
@@ -836,7 +906,7 @@ final class MochiBrain {
 
         // sprout: two loose joints that lag behind the head and settle with a wobble
         let hx = x - (o[.rootRoll] + roll) * 0.95
-        let hy = y - sqz * 0.9
+        let hy = y + dropY - sqz * 0.9
         let vx = (hx - headX) / dt
         let vy = (hy - headLift) / dt
         headVx = mix(headVx, vx, 0.35)
