@@ -1,0 +1,143 @@
+import AuthenticationServices
+import Foundation
+import Observation
+import Security
+import SwiftData
+
+/// Optional Sign in with Apple. Signed out, progress lives on this device only. Signed in, it moves
+/// to a store that iCloud syncs to the user's other devices (their private database: nobody else,
+/// including the developer, can read it).
+@MainActor
+@Observable
+final class Account {
+    private(set) var userID: String?
+    private(set) var name: String?
+    private(set) var container: ModelContainer
+    /// True when the synced store could not be opened (no iCloud account, or the build has no iCloud entitlement).
+    private(set) var syncUnavailable = false
+
+    static let cloudContainer = "iCloud.dev.zangeel.mochi"
+    var signedIn: Bool { userID != nil }
+
+    init() {
+        let id = Keychain.read("appleUserID")
+        userID = id
+        name = UserDefaults.standard.string(forKey: "appleName")
+        let (c, failed) = Self.makeContainer(synced: id != nil)
+        container = c
+        syncUnavailable = failed
+        if let id { Task { await self.checkCredential(id) } }
+    }
+
+    private static func makeContainer(synced: Bool) -> (ModelContainer, Bool) {
+        let schema = Schema([Attempt.self])
+        if synced {
+            let cfg = ModelConfiguration("Synced", schema: schema, cloudKitDatabase: .private(cloudContainer))
+            if let c = try? ModelContainer(for: schema, configurations: cfg) { return (c, false) }
+            // fall back to a synced-named local store so data still survives
+            let local = ModelConfiguration("Synced", schema: schema, cloudKitDatabase: .none)
+            if let c = try? ModelContainer(for: schema, configurations: local) { return (c, true) }
+        }
+        let cfg = ModelConfiguration("Local", schema: schema, cloudKitDatabase: .none)
+        if let c = try? ModelContainer(for: schema, configurations: cfg) { return (c, false) }
+        // last resort: keep the app usable
+        let mem = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+        return (try! ModelContainer(for: schema, configurations: mem), false)
+    }
+
+    /// The user may have stopped using Sign in with Apple for this app in Settings.
+    private func checkCredential(_ id: String) async {
+        let state = try? await ASAuthorizationAppleIDProvider().credentialState(forUserID: id)
+        if state == .revoked || state == .notFound { signOut(keepCopy: true) }
+    }
+
+    func handle(_ result: Result<ASAuthorization, any Error>) {
+        guard case .success(let auth) = result, let cred = auth.credential as? ASAuthorizationAppleIDCredential else { return }
+        Keychain.write("appleUserID", cred.user)
+        if let n = cred.fullName?.givenName, !n.isEmpty {
+            UserDefaults.standard.set(n, forKey: "appleName")
+            name = n
+        }
+        let old = container
+        let (c, failed) = Self.makeContainer(synced: true)
+        Self.copy(from: old, to: c)
+        container = c
+        syncUnavailable = failed
+        userID = cred.user
+    }
+
+    /// Signing out keeps a copy of the progress on this device.
+    func signOut(keepCopy: Bool) {
+        let old = container
+        let (c, _) = Self.makeContainer(synced: false)
+        if keepCopy { Self.copy(from: old, to: c) }
+        Keychain.delete("appleUserID")
+        UserDefaults.standard.removeObject(forKey: "appleName")
+        userID = nil
+        name = nil
+        syncUnavailable = false
+        container = c
+    }
+
+    /// Deletes the account: every attempt in the synced store (which iCloud then removes from the
+    /// user's other devices), the copy on this device, and the sign-in itself.
+    func deleteAccount() {
+        Self.wipe(container)
+        let (local, _) = Self.makeContainer(synced: false)
+        Self.wipe(local)
+        Keychain.delete("appleUserID")
+        UserDefaults.standard.removeObject(forKey: "appleName")
+        Coach.resetLocalState()
+        userID = nil
+        name = nil
+        syncUnavailable = false
+        container = local
+    }
+
+    /// Clears progress but keeps the account.
+    func resetProgress() {
+        Self.wipe(container)
+        Coach.resetLocalState()
+    }
+
+    private static func wipe(_ c: ModelContainer) {
+        let ctx = ModelContext(c)
+        try? ctx.delete(model: Attempt.self)
+        try? ctx.save()
+    }
+
+    private static func copy(from a: ModelContainer, to b: ModelContainer) {
+        let src = ModelContext(a), dst = ModelContext(b)
+        guard let all = try? src.fetch(FetchDescriptor<Attempt>()), !all.isEmpty else { return }
+        let have = Set(((try? dst.fetch(FetchDescriptor<Attempt>())) ?? []).map { "\($0.cardID)|\($0.date.timeIntervalSince1970)" })
+        for x in all where !have.contains("\(x.cardID)|\(x.date.timeIntervalSince1970)") {
+            let y = Attempt(card: PracticeCard(lessonID: x.lessonID, kind: PracticeCard.Kind(rawValue: x.kind) ?? .check, prompt: "", options: [], answer: 0, why: ""),
+                            correct: x.correct, date: x.date)
+            y.cardID = x.cardID
+            dst.insert(y)
+        }
+        try? dst.save()
+    }
+}
+
+/// Small wrapper over the keychain for the Apple user id.
+enum Keychain {
+    private static let service = "dev.zangeel.mochi"
+    static func write(_ key: String, _ value: String) {
+        delete(key)
+        let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: key,
+                                kSecValueData as String: Data(value.utf8), kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock]
+        SecItemAdd(q as CFDictionary, nil)
+    }
+    static func read(_ key: String) -> String? {
+        let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: key,
+                                kSecReturnData as String: true, kSecMatchLimit as String: kSecMatchLimitOne]
+        var out: AnyObject?
+        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let d = out as? Data else { return nil }
+        return String(data: d, encoding: .utf8)
+    }
+    static func delete(_ key: String) {
+        let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: key]
+        SecItemDelete(q as CFDictionary)
+    }
+}

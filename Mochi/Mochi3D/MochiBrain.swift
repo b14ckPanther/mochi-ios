@@ -134,6 +134,8 @@ final class MochiBrain {
     var onEvent: (MochiEvent) -> Void = { _ in }
     /// Light given off by the sprout.
     private(set) var glowOut: Float = 1
+    /// Lower on a light background, where bloom would wash the star out.
+    var starGain: Float = 1
 
     private let parts: MochiParts
     private let light: SCNLight
@@ -863,7 +865,7 @@ final class MochiBrain {
         let k = sat((glow - 0.12) / 0.75)
         let c = SIMD3<Float>(0xB5, 0x52, 0x2C) / 255 * (1 - k) + SIMD3<Float>(0xFF, 0xA4, 0x5E) / 255 * k
         P.glow.emission.contents = UIColor(red: CGFloat(c.x), green: CGFloat(c.y), blue: CGFloat(c.z), alpha: 1)
-        P.glow.emission.intensity = CGFloat((0.55 + 2.0 * min(glow, 3.2)) * MochiLook.starGlow)
+        P.glow.emission.intensity = CGFloat((0.55 + 2.0 * min(glow, 3.2)) * MochiLook.starGlow * starGain)
         // ease the light off as the star swings close to the head, so it warms without a hot spot
         let lightPos = P.flair.simdConvertPosition([0, 0.05, 0.16], to: nil)
         let headPos = P.body.simdConvertPosition([0, Spec.bodyTop - Spec.bodyY0, 0.05], to: nil)
