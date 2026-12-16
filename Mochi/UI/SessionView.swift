@@ -34,7 +34,7 @@ struct SessionView: View {
             say(opening)
             if start > 0 { index = min(start, cards.count - 1); results = Array(repeating: true, count: index) }
             if let a = UserDefaults.standard.string(forKey: "shotAnswer"), let i = Int(a) {
-                Task { try? await Task.sleep(for: .seconds(1)); choose(i) }
+                Task { try? await Task.sleep(for: .seconds(1)); choose(i == 9 ? card.answer : i) }
             }
         }
     }
@@ -154,7 +154,7 @@ struct SessionView: View {
             if let fix = card.fix, card.kind == .bug {
                 Text("Fix")
                     .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                CodeBlock(code: fix)
+                CodeBlock(code: fix, wrap: true)
             }
             Text(md(card.why)).fixedSize(horizontal: false, vertical: true)
         }
@@ -336,7 +336,7 @@ struct BugCode: View {
         let longest = CGFloat(lines.map { $0.count + 4 }.max() ?? 40)
         GeometryReader { geo in
             // shrink the font until the longest line fits, so code never scrolls sideways
-            let size = max(9, min(preferred, (geo.size.width - 36) / (longest * 0.61)))
+            let size = max(12, min(preferred, (geo.size.width - 36) / (longest * 0.61)))
             VStack(alignment: .leading, spacing: 1) {
                 ForEach(Array(lines.enumerated()), id: \.offset) { j, l in
                     let i = j + skipped
@@ -346,7 +346,7 @@ struct BugCode: View {
                         Button { onPick(i) } label: {
                             HStack(spacing: 8) {
                                 Text("\(j + 1)").foregroundStyle(.tertiary).frame(minWidth: size * 1.2, alignment: .trailing)
-                                Text(Python.highlight(l)).lineLimit(1).fixedSize()
+                                Text(Python.highlight(l)).fixedSize(horizontal: false, vertical: true)
                                 Spacer(minLength: 0)
                             }
                             .padding(.horizontal, 8).padding(.vertical, 7)

@@ -43,12 +43,12 @@ struct OnboardingView: View {
         if vSize == .compact {
             HStack(spacing: 0) {
                 mochi.frame(maxWidth: .infinity)
-                if !intro { pagesPanel.frame(maxWidth: 420).transition(.move(edge: .trailing).combined(with: .opacity)) }
+                if !intro { pagesPanel.frame(maxWidth: 420).transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity)) }
             }
         } else {
             VStack(spacing: 0) {
                 mochi.frame(maxHeight: .infinity)
-                if !intro { pagesPanel.transition(.move(edge: .bottom).combined(with: .opacity)) }
+                if !intro { pagesPanel.transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity)) }
             }
         }
     }

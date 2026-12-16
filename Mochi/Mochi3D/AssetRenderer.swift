@@ -114,6 +114,11 @@ enum AssetRenderer {
             glow(starPt, size * 0.13, UIColor(red: 1, green: 0.62, blue: 0.3, alpha: 0.75))
             glow(starPt, size * 0.05, UIColor(red: 1, green: 0.85, blue: 0.6, alpha: 0.6))
         }
-        try? img.pngData()?.write(to: url)
+        // icons must have no alpha channel (App Store); flatten opaque renders to JPEG-free RGB
+        if background != .clear, let flat = img.jpegData(compressionQuality: 1).flatMap(UIImage.init(data:)) {
+            try? flat.pngData()?.write(to: url)
+        } else {
+            try? img.pngData()?.write(to: url)
+        }
     }
 }
