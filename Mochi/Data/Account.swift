@@ -42,6 +42,12 @@ final class Account {
 
     private static func makeContainer(synced: Bool) -> (ModelContainer, Bool) {
         let schema = Schema([Attempt.self])
+        if UserDefaults.standard.bool(forKey: "shotDemo") {
+            // App Store screenshots: a believable two weeks of practice, never written to disk
+            let c = try! ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true))
+            seedDemo(c)
+            return (c, false)
+        }
         if synced {
             let cfg = ModelConfiguration("Synced", schema: schema, cloudKitDatabase: .private(cloudContainer))
             if let c = try? ModelContainer(for: schema, configurations: cfg) { return (c, false) }
@@ -122,9 +128,10 @@ final class Account {
         var req = URLRequest(url: revokeURL, timeoutInterval: 15)
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.httpBody = try? JSONEncoder().encode(["authorizationCode": code, "bundleId": Bundle.main.bundleIdentifier ?? ""])
+        req.httpBody = try? JSONEncoder().encode(["authorizationCode": code])
         guard let (data, resp) = try? await URLSession.shared.data(for: req), (resp as? HTTPURLResponse)?.statusCode == 200 else { return false }
-        return (try? JSONDecoder().decode([String: Bool].self, from: data))?["revoked"] == true
+        // 200 {ok:true}. 400 bad code, 502 Apple failed, 503 server keys not set: all mean "deleted here, not revoked yet".
+        return (try? JSONDecoder().decode([String: Bool].self, from: data))?["ok"] == true
     }
 
     /// SwiftData keeps synced records in this zone of the user's private database. Removing it removes
@@ -145,6 +152,20 @@ final class Account {
     func resetProgress() {
         Self.wipe(container)
         Coach.resetLocalState()
+    }
+
+    private static func seedDemo(_ c: ModelContainer) {
+        let ctx = ModelContext(c)
+        let lessons = Library.shared.lessons
+        var rng = SeededRandom(seed: 42)
+        for back in 1 ... 12 {
+            let day = Calendar.current.date(byAdding: .day, value: -back, to: .now)!
+            let lesson = lessons[back % lessons.count]
+            for (i, card) in Practice.cards(for: lesson, seed: back).enumerated() {
+                ctx.insert(Attempt(card: card, correct: rng.next() % 10 < 8, date: day.addingTimeInterval(Double(i) * 40)))
+            }
+        }
+        try? ctx.save()
     }
 
     private static func wipe(_ c: ModelContainer) {
