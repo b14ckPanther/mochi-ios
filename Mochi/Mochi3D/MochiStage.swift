@@ -61,6 +61,16 @@ final class MochiRuntime: NSObject, SCNSceneRendererDelegate, @unchecked Sendabl
     func setMood(_ m: MochiMood) { send { $0.setMood(m) } }
     func setLevel(_ l: Int) { level = l; send { $0.setLevel(l) } }
     func setReducedMotion(_ r: Bool) { send { $0.setReducedMotion(r) } }
+    private var dark: Bool?
+    /// Light mode gets a softer star and bloom, and a floor that bounces more warm light.
+    func setDark(_ d: Bool) {
+        guard d != dark else { return }
+        dark = d
+        send { $0.starGain = d ? 1 : 0.5 }
+        floor.setLight(!d)
+        cameraNode.camera?.bloomIntensity = MochiLook.bloomIntensity * (d ? 1 : 0.45)
+        cameraNode.camera?.bloomThreshold = MochiLook.bloomThreshold * (d ? 1 : 1.25)
+    }
 
     private func buildScene(quality: MochiQuality) {
         let root = scene.rootNode
@@ -317,6 +327,7 @@ struct MochiView: UIViewRepresentable {
     var zoom: Float = 1
     var onTouch: (() -> Void)?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var scheme
 
     func makeUIView(context: Context) -> MochiSCNView {
         let v = MochiSCNView(runtime: runtime, transparent: true)
@@ -325,6 +336,7 @@ struct MochiView: UIViewRepresentable {
         runtime.send { $0.prime(mood) }
         runtime.setLevel(level)
         runtime.setReducedMotion(reduceMotion)
+        runtime.setDark(scheme == .dark)
         context.coordinator.mood = mood
         return v
     }
@@ -338,6 +350,7 @@ struct MochiView: UIViewRepresentable {
         }
         if runtime.level != level { runtime.setLevel(level) }
         runtime.setReducedMotion(reduceMotion)
+        runtime.setDark(scheme == .dark)
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
