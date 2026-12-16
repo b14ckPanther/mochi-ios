@@ -21,31 +21,34 @@ struct HomeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        ZStack {
-            StageBackground()
-            if hSize == .regular || vSize == .compact {
-                HStack(spacing: 0) {
-                    stage.frame(maxWidth: .infinity)
-                    VStack(spacing: 18) {
-                        Spacer()
-                        greeting
-                        todayCard
-                        Spacer()
+        GeometryReader { geo in
+            let wide = geo.size.width > geo.size.height * 1.15
+            ZStack {
+                StageBackground()
+                if wide {
+                    HStack(spacing: 0) {
+                        stage.frame(maxWidth: .infinity)
+                        VStack(spacing: 18) {
+                            Spacer()
+                            greeting
+                            todayCard
+                            Spacer()
+                        }
+                        .frame(maxWidth: 440)
+                        .padding(.horizontal, 32)
                     }
-                    .frame(maxWidth: 440)
-                    .padding(.horizontal, 32)
-                }
-            } else {
-                VStack(spacing: 0) {
-                    HStack(alignment: .top, spacing: 10) { greeting; streakChip }
-                        .padding(.horizontal, 16).padding(.top, 8)
-                    stage.frame(maxHeight: .infinity)
-                    todayCard.padding(.horizontal, 16).padding(.bottom, 8)
+                    .overlay(alignment: .topTrailing) { streakChip.padding(.trailing, 20).padding(.top, 12) }
+                } else {
+                    VStack(spacing: 0) {
+                        HStack(alignment: .top, spacing: 10) { greeting; streakChip }
+                            .padding(.horizontal, 16).padding(.top, 8)
+                        stage.frame(maxHeight: .infinity)
+                        todayCard.padding(.horizontal, 16).padding(.bottom, 8)
+                    }
+                    .frame(maxWidth: 620)
+                    .frame(maxWidth: .infinity)
                 }
             }
-        }
-        .overlay(alignment: .topTrailing) {
-            if hSize == .regular || vSize == .compact { streakChip.padding(.trailing, 20).padding(.top, 12) }
         }
         .fullScreenCover(item: $session) { s in
             SessionView(title: s.title, cards: s.cards, start: s.start)
@@ -70,7 +73,7 @@ struct HomeView: View {
 
     private var stage: some View {
         ZStack(alignment: .top) {
-            MochiView(runtime: runtime, mood: mood, level: coach.stats.level, zoom: hSize == .regular ? 1.0 : 1.12, onTouch: touched)
+            MochiView(runtime: runtime, mood: mood, level: coach.stats.level, zoom: hSize == .regular ? 1.35 : 1.12, onTouch: touched)
                 .accessibilityElement()
                 .accessibilityLabel("Mochi")
                 .accessibilityValue(asleep ? "Asleep" : "Awake")
