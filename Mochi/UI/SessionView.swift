@@ -9,7 +9,7 @@ struct SessionView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    @State private var runtime = MochiRuntime(quality: .small)
+    @State private var runtime = MochiStock.shared.session ?? MochiRuntime(quality: .small)
     @State private var index = 0
     @State private var picked: Int?
     @State private var results: [Bool] = []

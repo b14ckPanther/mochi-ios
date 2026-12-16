@@ -12,6 +12,7 @@ struct MochiApp: App {
         _coach = State(initialValue: Coach(account: a))
         Screenshot.prepare()
         AssetRenderer.runIfAsked()
+        MochiStock.shared.warmUp(withIntro: !UserDefaults.standard.bool(forKey: "onboarded"))
     }
 
     var body: some Scene {
@@ -33,16 +34,42 @@ struct RootView: View {
     @AppStorage("onboarded") private var onboarded = false
     @State private var tab: Tab = Screenshot.tab ?? .today
 
+    @State private var splash = true
+    @State private var opening = false
+    private var stock: MochiStock { .shared }
+
     var body: some View {
         ZStack {
-            if onboarded {
-                tabs.transition(.opacity)
-            } else {
-                OnboardingView { withAnimation(.easeInOut(duration: 0.45)) { onboarded = true } }
-                    .transition(.opacity)
+            if stock.ready {
+                if onboarded {
+                    tabs.transition(.opacity)
+                } else {
+                    OnboardingView { withAnimation(.easeInOut(duration: 0.45)) { onboarded = true } }
+                        .transition(.opacity)
+                }
+            }
+            if splash {
+                SplashView(opening: opening).zIndex(1)
             }
         }
+        .task { await lift() }
         .onChange(of: phase) { _, p in if p == .active { coach.refresh() } }
+    }
+
+    /// Holds the launch look until Mochi can draw his first frame, then lifts it.
+    private func lift() async {
+        let start = Date.now
+        // never hold longer than 2 s, even on a slow device
+        while !stock.ready, Date.now.timeIntervalSince(start) < 2 { try? await Task.sleep(for: .milliseconds(16)) }
+        if !stock.ready { stock.forceReady() }
+        // let the screen under the splash lay out and draw once
+        try? await Task.sleep(for: .milliseconds(120))
+        // Mochi starts his hop as the iris opens, so he is mid-air when he comes into view
+        stock.reveal()
+        withAnimation(.timingCurve(0.7, 0, 0.2, 1, duration: 0.85)) { opening = true }
+        try? await Task.sleep(for: .milliseconds(850))
+        splash = false
+        Sound.prepare()
     }
 
     private var tabs: some View {
