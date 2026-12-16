@@ -6,12 +6,7 @@
    "title": "Trending products",
    "pattern": "Counting with a dictionary",
    "difficulty": "Medium",
-   "like": {
-    "number": 692,
-    "title": "Top K Frequent Words",
-    "slug": "top-k-frequent-words"
-   },
-   "why": "Almost every Amazon problem starts by counting something: clicks, orders, items. If you can count fast with a dictionary, you've solved half of most problems.",
+   "why": "Almost every assessment problem starts by counting something: clicks, orders, items. If you can count fast with a dictionary, you've solved half of most problems.",
    "idea": [
     {
      "kind": "p",
@@ -25,7 +20,7 @@
    "statement": [
     {
      "kind": "p",
-     "text": "Amazon logs every product page view as the product's name. Given the list `views` and a number `k`, return the **k most viewed products**, most viewed first. If two products have the same number of views, the one that comes first alphabetically goes first."
+     "text": "A shop logs every product page view as the product's name. Given the list `views` and a number `k`, return the **k most viewed products**, most viewed first. If two products have the same number of views, the one that comes first alphabetically goes first."
     },
     {
      "kind": "code",
@@ -65,12 +60,7 @@
    "title": "Matching shipments",
    "pattern": "Dictionary of complements",
    "difficulty": "Medium",
-   "like": {
-    "number": 1010,
-    "title": "Pairs of Songs With Total Durations Divisible by 60",
-    "slug": "pairs-of-songs-with-total-durations-divisible-by-60"
-   },
-   "why": "\"Count pairs that add up to something\" is a classic Amazon OA shape (Two Sum family). The brute force is two loops, O(n²), and it times out on 10⁵ items. The trick turns it into one pass.",
+   "why": "\"Count pairs that add up to something\" is a classic coding-assessment shape (Two Sum family). The brute force is two loops, O(n²), and it times out on 10⁵ items. The trick turns it into one pass.",
    "idea": [
     {
      "kind": "p",
@@ -125,12 +115,7 @@
    "title": "Delivery windows",
    "pattern": "Sort, then sweep",
    "difficulty": "Medium",
-   "like": {
-    "number": 56,
-    "title": "Merge Intervals",
-    "slug": "merge-intervals"
-   },
-   "why": "Interval problems (meetings, delivery slots, server uptime) are Amazon favourites. The move is almost always: sort by start, then walk once.",
+   "why": "Interval problems (meetings, delivery slots, server uptime) are assessment favourites. The move is almost always: sort by start, then walk once.",
    "idea": [
     {
      "kind": "p",
@@ -184,12 +169,7 @@
    "title": "Load the truck",
    "pattern": "Greedy after sorting",
    "difficulty": "Easy",
-   "like": {
-    "number": 1710,
-    "title": "Maximum Units on a Truck",
-    "slug": "maximum-units-on-a-truck"
-   },
-   "why": "This one is a known Amazon OA question in spirit. Greedy means: at every step, take the best thing available right now, and it turns out to be optimal overall.",
+   "why": "This one is a classic assessment question. Greedy means: at every step, take the best thing available right now, and it turns out to be optimal overall.",
    "idea": [
     {
      "kind": "p",
@@ -243,11 +223,6 @@
    "title": "Balanced servers",
    "pattern": "Sort + fixed window",
    "difficulty": "Easy",
-   "like": {
-    "number": 1984,
-    "title": "Minimum Difference Between Highest and Lowest of K Scores",
-    "slug": "minimum-difference-between-highest-and-lowest-of-k-scores"
-   },
    "why": "\"Pick k items to minimise the difference\" looks like you need every combination. Sorting makes it a simple window.",
    "idea": [
     {
@@ -302,12 +277,7 @@
    "title": "Warehouse restock",
    "pattern": "Sliding window",
    "difficulty": "Medium",
-   "like": {
-    "number": 1004,
-    "title": "Max Consecutive Ones III",
-    "slug": "max-consecutive-ones-iii"
-   },
-   "why": "Sliding window is probably the single most common Amazon OA pattern. Whenever you see \"longest / shortest contiguous stretch where some rule holds\", think window.",
+   "why": "Sliding window is probably the single most common assessment pattern. Whenever you see \"longest / shortest contiguous stretch where some rule holds\", think window.",
    "idea": [
     {
      "kind": "p",
@@ -361,12 +331,7 @@
    "title": "Inventory balance",
    "pattern": "Prefix sums + dictionary",
    "difficulty": "Medium",
-   "like": {
-    "number": 560,
-    "title": "Subarray Sum Equals K",
-    "slug": "subarray-sum-equals-k"
-   },
-   "why": "When numbers can be negative, sliding window stops working. Prefix sums are the fix, and Amazon likes to test whether you notice that.",
+   "why": "When numbers can be negative, sliding window stops working. Prefix sums are the fix, and assessments like to test whether you notice that.",
    "idea": [
     {
      "kind": "p",
@@ -420,11 +385,6 @@
    "title": "Price drop alert",
    "pattern": "Monotonic stack",
    "difficulty": "Medium",
-   "like": {
-    "number": 739,
-    "title": "Daily Temperatures",
-    "slug": "daily-temperatures"
-   },
    "why": "\"For each item, find the next bigger / smaller one\" is a stack problem. Two loops is O(n²). A stack does it in O(n).",
    "idea": [
     {
@@ -479,12 +439,7 @@
    "title": "Server speed",
    "pattern": "Binary search on the answer",
    "difficulty": "Medium",
-   "like": {
-    "number": 875,
-    "title": "Koko Eating Bananas",
-    "slug": "koko-eating-bananas"
-   },
-   "why": "This shows up a lot at Amazon (ship packages in D days, Koko bananas). The trick isn't obvious until you've seen it once: you binary-search the **answer**, not the array.",
+   "why": "This shows up a lot in assessments (ship packages in D days, Koko bananas). The trick isn't obvious until you've seen it once: you binary-search the **answer**, not the array.",
    "idea": [
     {
      "kind": "p",
@@ -538,12 +493,7 @@
    "title": "Farthest customer",
    "pattern": "Multi-source BFS on a grid",
    "difficulty": "Medium",
-   "like": {
-    "number": 1162,
-    "title": "As Far from Land as Possible",
-    "slug": "as-far-from-land-as-possible"
-   },
-   "why": "Grids show up in Amazon OAs all the time (robots, warehouses, rotting oranges). BFS gives shortest distances when every step costs the same.",
+   "why": "Grids show up in coding assessments all the time (robots, warehouses, rotting oranges). BFS gives shortest distances when every step costs the same.",
    "idea": [
     {
      "kind": "p",
@@ -839,7 +789,7 @@
     },
     {
      "kind": "code",
-     "text": "sort_words([\"pear\", \"fig\", \"apple\", \"kiwi\"]) → [\"fig\", \"kiwi\", \"pear\", \"apple\"]"
+     "text": "sort_words([\"pear\", \"fig\", \"mango\", \"kiwi\"]) → [\"fig\", \"kiwi\", \"pear\", \"mango\"]"
     }
    ],
    "stub": "def sort_words(words):\n    pass\n",
@@ -875,7 +825,7 @@
     },
     {
      "kind": "code",
-     "text": "is_palindrome(\"level\") → True\nis_palindrome(\"amazon\") → False"
+     "text": "is_palindrome(\"level\") → True\nis_palindrome(\"mochi\") → False"
     }
    ],
    "stub": "def is_palindrome(s):\n    pass\n",

@@ -11,6 +11,7 @@ struct MochiApp: App {
         _account = State(initialValue: a)
         _coach = State(initialValue: Coach(account: a))
         Screenshot.prepare()
+        AssetRenderer.runIfAsked()
     }
 
     var body: some Scene {
@@ -33,16 +34,24 @@ struct RootView: View {
     @State private var tab: Tab = Screenshot.tab ?? .today
 
     var body: some View {
+        ZStack {
+            if onboarded {
+                tabs.transition(.opacity)
+            } else {
+                OnboardingView { withAnimation(.easeInOut(duration: 0.45)) { onboarded = true } }
+                    .transition(.opacity)
+            }
+        }
+        .onChange(of: phase) { _, p in if p == .active { coach.refresh() } }
+    }
+
+    private var tabs: some View {
         TabView(selection: $tab) {
-            SwiftUI.Tab("Today", systemImage: "sparkles", value: Tab.today) { HomeView() }
+            SwiftUI.Tab("Today", image: "MochiTab", value: Tab.today) { HomeView() }
             SwiftUI.Tab("Practice", systemImage: "square.stack.3d.up", value: Tab.practice) { PracticeView() }
             SwiftUI.Tab("Progress", systemImage: "flame", value: Tab.progress) { ProgressScreen() }
         }
         .tabViewStyle(.sidebarAdaptable)
-        .fullScreenCover(isPresented: Binding(get: { !onboarded }, set: { onboarded = !$0 })) {
-            OnboardingView { onboarded = true }
-        }
-        .onChange(of: phase) { _, p in if p == .active { coach.refresh() } }
     }
 }
 

@@ -95,6 +95,27 @@ const content = {
   drills: DRILLS.map((d) => ({ id: d.id, n: d.n, title: d.title, skill: d.skill, statement: blocks(d.statement), stub: d.stub, peek: d.peek })),
 };
 
+// App Store 5.2: no company names or trademarks in the app. Neutral wording, same lessons.
+const SCRUB = [
+  [/is a classic Amazon OA shape/g, 'is a classic coding-assessment shape'],
+  [/are Amazon favourites/g, 'are assessment favourites'],
+  [/the single most common Amazon OA pattern/g, 'the single most common assessment pattern'],
+  [/Amazon likes to test/g, 'assessments like to test'],
+  [/Almost every Amazon problem/g, 'Almost every assessment problem'],
+  [/Amazon logs every product page view/g, 'A shop logs every product page view'],
+  [/in Amazon OAs/g, 'in coding assessments'],
+  [/a known Amazon OA question in spirit/g, 'a classic assessment question'],
+  [/a lot at Amazon/g, 'a lot in assessments'],
+  [/"amazon"/g, '"mochi"'],
+  [/"apple"/g, '"mango"'],
+];
+const scrub = (v) => typeof v === 'string' ? SCRUB.reduce((x, [a, b]) => x.replace(a, b), v)
+  : Array.isArray(v) ? v.map(scrub) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, scrub(x)])) : v;
+for (const k of Object.keys(content)) content[k] = scrub(content[k]);
+for (const l of content.lessons) delete l.like; // no links or names of third-party sites
+const left = JSON.stringify(content).match(/\b(amazon|google|meta|microsoft|apple|leetcode|anthropic|claude|facebook|netflix|israel)\b/gi);
+if (left) throw new Error('brand names left in content: ' + [...new Set(left)].join(', '));
+
 const dest = join(here, '../Mochi/Resources/content.json');
 writeFileSync(dest, JSON.stringify(content, null, 1));
 console.log(`wrote ${dest}: ${content.lessons.length} lessons, ${content.cards.length} cards, ${content.drills.length} drills`);

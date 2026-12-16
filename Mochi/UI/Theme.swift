@@ -63,6 +63,9 @@ enum Haptics {
         case .dizzy: heavy.impactOccurred(intensity: 0.7)
         case .celebrate: note.notificationOccurred(.success)
         case .wobble: soft.impactOccurred(intensity: 0.4)
+        case .land: heavy.impactOccurred(intensity: 1)
+        case .bloom: note.notificationOccurred(.success)
+        case .wave: light.impactOccurred(intensity: 0.6)
         }
     }
     static func answer(_ right: Bool) {
@@ -75,9 +78,9 @@ enum Haptics {
 /// The web app, for writing full solutions.
 enum Web {
     static let base = URL(string: "https://mochi.darb.co.il")!
-    static let learn = URL(string: "https://mochi.darb.co.il/learn")!
+    /// `app=ios` asks the site to hide anything about plans or keys (see docs/app-review-checklist.md).
+    static let learn = URL(string: "https://mochi.darb.co.il/learn?app=ios")!
     static let privacy = URL(string: "https://mochi.darb.co.il/privacy")!
-    static func leetcode(_ slug: String) -> URL { URL(string: "https://leetcode.com/problems/\(slug)/")! }
 }
 
 struct SafariView: UIViewControllerRepresentable {
