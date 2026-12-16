@@ -27,6 +27,9 @@ struct SettingsView: View {
                         Button("Sign out") { account.signOut(keepCopy: true); coach.refresh() }
                         Button("Delete account", role: .destructive) { confirmDelete = true }
                             .accessibilityHint("Erases your progress everywhere and signs you out")
+                    } else if !Account.capabilitiesAvailable {
+                        Text("Syncing between devices isn't available in this preview build. Your progress is saved on this device.")
+                            .foregroundStyle(.secondary)
                     } else {
                         SignInWithAppleButton(.signIn) { req in
                             req.requestedScopes = [.fullName]
@@ -61,7 +64,7 @@ struct SettingsView: View {
 
                 Section("About") {
                     Button("Mochi on the web") { web = Web.base }
-                    Button("Privacy policy") { web = Web.privacy }
+                    NavigationLink("Privacy policy") { PrivacyView() }
                     LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")
                 }
             }

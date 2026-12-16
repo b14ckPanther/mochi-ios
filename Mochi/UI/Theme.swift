@@ -80,7 +80,6 @@ enum Web {
     static let base = URL(string: "https://mochi.darb.co.il")!
     /// `app=ios` asks the site to hide anything about plans or keys (see docs/app-review-checklist.md).
     static let learn = URL(string: "https://mochi.darb.co.il/learn?app=ios")!
-    static let privacy = URL(string: "https://mochi.darb.co.il/privacy")!
 }
 
 struct SafariView: UIViewControllerRepresentable {

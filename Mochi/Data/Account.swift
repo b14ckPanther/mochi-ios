@@ -23,9 +23,15 @@ final class Account {
 
     enum DeletionResult: Equatable { case revoked, deletedButNotRevoked }
     var signedIn: Bool { userID != nil }
+    /// False in Device Preview builds, which are signed without the Sign in with Apple and iCloud capabilities.
+    #if DEVICE_PREVIEW
+    static let capabilitiesAvailable = false
+    #else
+    static let capabilitiesAvailable = true
+    #endif
 
     init() {
-        let id = Keychain.read("appleUserID")
+        let id = Self.capabilitiesAvailable ? Keychain.read("appleUserID") : nil
         userID = id
         name = UserDefaults.standard.string(forKey: "appleName")
         let (c, failed) = Self.makeContainer(synced: id != nil)

@@ -19,12 +19,30 @@ targets:
     platform: iOS
     sources:
       - path: Mochi
+    dependencies:
+      - target: MochiWidget
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.zangeel.mochi
         PRODUCT_NAME: Mochi
         TARGETED_DEVICE_FAMILY: "1,2"
         INFOPLIST_FILE: Mochi/Info.plist
-        CODE_SIGN_ENTITLEMENTS: Mochi/Mochi.entitlements
+        CODE_SIGN_ENTITLEMENTS: $(MOCHI_APP_ENTITLEMENTS)
+        MOCHI_APP_ENTITLEMENTS: Mochi/Mochi.entitlements
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) $(MOCHI_CONDITIONS)
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  MochiWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widget
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.zangeel.mochi.widget
+        PRODUCT_NAME: MochiWidget
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_FILE: Widget/Info.plist
+        CODE_SIGN_ENTITLEMENTS: $(MOCHI_WIDGET_ENTITLEMENTS)
+        MOCHI_WIDGET_ENTITLEMENTS: Widget/Widget.entitlements
+        SKIP_INSTALL: YES
