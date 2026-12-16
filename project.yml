@@ -1,0 +1,29 @@
+name: Mochi
+options:
+  bundleIdPrefix: dev.zangeel
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_STRICT_CONCURRENCY: complete
+targets:
+  Mochi:
+    type: application
+    platform: iOS
+    sources:
+      - path: Mochi
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.zangeel.mochi
+        PRODUCT_NAME: Mochi
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_FILE: Mochi/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor

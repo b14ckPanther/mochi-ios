@@ -1,0 +1,311 @@
+{
+ "top_products": {
+  "predict": {
+   "call": "top_products([\"kiwi\", \"fig\", \"kiwi\", \"fig\", \"apple\"], 2)",
+   "options": [
+    "[\"kiwi\", \"fig\"]",
+    "[\"fig\", \"kiwi\"]",
+    "[\"apple\", \"fig\"]"
+   ],
+   "answer": 1,
+   "why": "kiwi and fig both have 2 views. Ties go alphabetical, so fig comes first."
+  },
+  "bug": {
+   "code": "from collections import Counter, deque\n\ndef top_products(views, k):\n    cnt = Counter(views)\n    return sorted(cnt, key=lambda p: -cnt[p])[:k]",
+   "line": 4,
+   "fix": "return sorted(cnt, key=lambda p: (-cnt[p], p))[:k]",
+   "why": "The key only looks at the count. Products with the same count come out in whatever order they were first seen, not alphabetically.",
+   "brokenIn": 255
+  },
+  "complexity": {
+   "options": [
+    "O(n²)",
+    "O(k log n)",
+    "O(n + u log u)",
+    "O(u²)"
+   ],
+   "answer": 2,
+   "why": "One pass to count, then a sort over the u different products only.",
+   "best": "O(n + u log u) time, O(u) space (u = different products)"
+  }
+ },
+ "count_shipment_pairs": {
+  "predict": {
+   "call": "count_shipment_pairs([1, 2, 3, 4, 5, 6], 3)",
+   "options": [
+    "3",
+    "6",
+    "4",
+    "5"
+   ],
+   "answer": 3,
+   "why": "Remainders are 1, 2, 0, 1, 2, 0. Each 1 pairs with each 2 (4 pairs) and the two 0s pair once."
+  },
+  "bug": {
+   "code": "from collections import Counter, deque\n\ndef count_shipment_pairs(weights, m):\n    seen = Counter()\n    total = 0\n    for w in weights:\n        r = w % m\n        seen[r] += 1\n        total += seen[(m - r) % m]\n    return total",
+   "line": 7,
+   "fix": "seen[r] += 1  # after the lookup",
+   "why": "It signs in before looking for a match, so a weight with remainder 0 pairs with itself.",
+   "brokenIn": 352
+  },
+  "complexity": {
+   "options": [
+    "O(n²)",
+    "O(m²)",
+    "O(n log n)",
+    "O(n)"
+   ],
+   "answer": 3,
+   "why": "Each weight is looked up once and recorded once in a dictionary.",
+   "best": "O(n) time, O(m) space"
+  }
+ },
+ "merge_delivery_windows": {
+  "predict": {
+   "call": "merge_delivery_windows([[5, 8], [1, 2], [2, 4], [6, 7]])",
+   "options": [
+    "[[1, 4], [5, 8]]",
+    "[[1, 4], [5, 7]]",
+    "[[1, 2], [2, 4], [5, 8]]",
+    "[[1, 8]]"
+   ],
+   "answer": 0,
+   "why": "Sorted: [1,2] [2,4] [5,8] [6,7]. The first two touch, so they merge. [6,7] sits inside [5,8], which keeps its end of 8."
+  },
+  "bug": {
+   "code": "def merge_delivery_windows(windows):\n    out = []\n    for s, e in sorted(windows):\n        if out and s <= out[-1][1]:\n            out[-1][1] = e\n        else:\n            out.append([s, e])\n    return out",
+   "line": 4,
+   "fix": "out[-1][1] = max(out[-1][1], e)",
+   "why": "A window that sits fully inside the last one would shrink it. The end must be max(end, e).",
+   "brokenIn": 146
+  },
+  "complexity": {
+   "options": [
+    "O(n log n)",
+    "O(n²)",
+    "O(n)",
+    "O(log n)"
+   ],
+   "answer": 0,
+   "why": "The sort costs O(n log n). The sweep after it is one pass.",
+   "best": "O(n log n) time, O(n) space"
+  }
+ },
+ "max_units": {
+  "predict": {
+   "call": "max_units([[2, 5], [3, 8], [1, 10]], 3)",
+   "options": [
+    "29",
+    "26",
+    "21",
+    "24"
+   ],
+   "answer": 1,
+   "why": "Best first: one box of 10, then two boxes of 8 fill the truck. 10 + 16 = 26."
+  },
+  "bug": {
+   "code": "def max_units(boxes, truck_size):\n    total = 0\n    for count, units in sorted(boxes, key=lambda b: b[1]):\n        take = min(count, truck_size)\n        total += take * units\n        truck_size -= take\n        if truck_size == 0:\n            break\n    return total",
+   "line": 2,
+   "fix": "for count, units in sorted(boxes, key=lambda b: -b[1]):",
+   "why": "Without the minus sign it loads the emptiest boxes first. Greedy only works best-first.",
+   "brokenIn": 220
+  },
+  "complexity": {
+   "options": [
+    "O(b log b)",
+    "O(b)",
+    "O(b × truck_size)",
+    "O(2ᵇ)"
+   ],
+   "answer": 0,
+   "why": "One sort of the box types, then a single pass that stops when the truck is full.",
+   "best": "O(b log b) time, O(b) space (b = box types)"
+  }
+ },
+ "min_spread": {
+  "predict": {
+   "call": "min_spread([12, 3, 9, 20, 10], 3)",
+   "options": [
+    "7",
+    "17",
+    "3",
+    "1"
+   ],
+   "answer": 2,
+   "why": "Sorted: 3 9 10 12 20. Groups of 3 neighbours spread 7, 3 and 10. The smallest is 3."
+  },
+  "bug": {
+   "code": "def min_spread(loads, k):\n    a = sorted(loads)\n    return min(a[i + k] - a[i] for i in range(len(a) - k))",
+   "line": 2,
+   "fix": "return min(a[i + k - 1] - a[i] for i in range(len(a) - k + 1))",
+   "why": "A group of k runs from a[i] to a[i + k - 1]. Using a[i + k] takes k + 1 servers, and fails when k equals n.",
+   "brokenIn": 375
+  },
+  "complexity": {
+   "options": [
+    "O(n)",
+    "O(n log n)",
+    "O(n × k)",
+    "O(C(n, k))"
+   ],
+   "answer": 1,
+   "why": "Sorting dominates. After that, one pass over the windows.",
+   "best": "O(n log n) time, O(n) space"
+  }
+ },
+ "longest_restock": {
+  "predict": {
+   "call": "longest_restock([1, 0, 1, 1, 0, 0, 1], 1)",
+   "options": [
+    "7",
+    "4",
+    "3",
+    "5"
+   ],
+   "answer": 1,
+   "why": "With one restock, the longest run is days 0 to 3: [1, 0, 1, 1]."
+  },
+  "bug": {
+   "code": "def longest_restock(stock, k):\n    best = left = zeros = 0\n    for right, s in enumerate(stock):\n        if s == 0:\n            zeros += 1\n        while zeros > k:\n            if stock[left] == 0:\n                zeros -= 1\n            left += 1\n        best = max(best, right - left)\n    return best",
+   "line": 9,
+   "fix": "best = max(best, right - left + 1)",
+   "why": "A window from left to right holds right - left + 1 days. Off by one.",
+   "brokenIn": 397
+  },
+  "complexity": {
+   "options": [
+    "O(n × k)",
+    "O(n²)",
+    "O(n log n)",
+    "O(n)"
+   ],
+   "answer": 3,
+   "why": "Left and right only move forward, each at most n times.",
+   "best": "O(n) time, O(1) space"
+  }
+ },
+ "count_balanced_windows": {
+  "predict": {
+   "call": "count_balanced_windows([2, -2, 2, -2], 0)",
+   "options": [
+    "3",
+    "6",
+    "4",
+    "2"
+   ],
+   "answer": 2,
+   "why": "Three [2, -2] or [-2, 2] pairs, plus the whole list."
+  },
+  "bug": {
+   "code": "from collections import Counter, deque\n\ndef count_balanced_windows(changes, target):\n    seen = Counter()\n    s = total = 0\n    for x in changes:\n        s += x\n        total += seen[s - target]\n        seen[s] += 1\n    return total",
+   "line": 3,
+   "fix": "seen = Counter({0: 1})",
+   "why": "The empty prefix has sum 0. Without it, windows that start at index 0 are never counted.",
+   "brokenIn": 155
+  },
+  "complexity": {
+   "options": [
+    "O(n log n)",
+    "O(n³)",
+    "O(n)",
+    "O(n²)"
+   ],
+   "answer": 2,
+   "why": "One pass with a running total and a dictionary of earlier totals.",
+   "best": "O(n) time, O(n) space"
+  }
+ },
+ "days_until_cheaper": {
+  "predict": {
+   "call": "days_until_cheaper([8, 6, 7, 5])",
+   "options": [
+    "[1, 2, 1, 0]",
+    "[0, 2, 1, 0]",
+    "[1, 2, 1, 1]",
+    "[1, 1, 1, 0]"
+   ],
+   "answer": 0,
+   "why": "8 drops to 6 the next day. 6 waits two days for 5. 7 drops to 5 the next day. The last day never drops."
+  },
+  "bug": {
+   "code": "def days_until_cheaper(prices):\n    res = [0] * len(prices)\n    stack = []\n    for i, p in enumerate(prices):\n        while stack and prices[stack[-1]] < p:\n            j = stack.pop()\n            res[j] = i - j\n        stack.append(i)\n    return res",
+   "line": 4,
+   "fix": "while stack and prices[stack[-1]] > p:",
+   "why": "The comparison points the wrong way: it finds the next more expensive day.",
+   "brokenIn": 366
+  },
+  "complexity": {
+   "options": [
+    "O(1)",
+    "O(n)",
+    "O(n log n)",
+    "O(n²)"
+   ],
+   "answer": 1,
+   "why": "Every day is pushed once and popped at most once.",
+   "best": "O(n) time, O(n) space"
+  }
+ },
+ "min_server_speed": {
+  "predict": {
+   "call": "min_server_speed([4, 9], 4)",
+   "options": [
+    "3",
+    "5",
+    "9",
+    "4"
+   ],
+   "answer": 3,
+   "why": "At speed 4 the jobs take 1 + 3 = 4 hours. At speed 3 they take 2 + 3 = 5, too slow."
+  },
+  "bug": {
+   "code": "def min_server_speed(jobs, hours):\n    lo, hi = 1, max(jobs)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if sum((j + mid - 1) // mid for j in jobs) <= hours:\n            hi = mid - 1\n        else:\n            lo = mid + 1\n    return lo",
+   "line": 5,
+   "fix": "hi = mid",
+   "why": "mid already works, so it may be the answer. hi = mid - 1 can throw it away.",
+   "brokenIn": 165
+  },
+  "complexity": {
+   "options": [
+    "O(n²)",
+    "O(log n)",
+    "O(n log M)",
+    "O(n × M)"
+   ],
+   "answer": 2,
+   "why": "About log M binary-search steps, each one an O(n) check.",
+   "best": "O(n log max) time, O(1) space"
+  }
+ },
+ "farthest_from_warehouse": {
+  "predict": {
+   "call": "farthest_from_warehouse([\"...\", \".W.\", \"...\"])",
+   "options": [
+    "4",
+    "1",
+    "2",
+    "3"
+   ],
+   "answer": 2,
+   "why": "Every corner is two steps from the middle."
+  },
+  "bug": {
+   "code": "from collections import Counter, deque\n\ndef farthest_from_warehouse(grid):\n    R, C = len(grid), len(grid[0])\n    dist = [[-1] * C for _ in range(R)]\n    q = deque()\n    for r in range(R):\n        for c in range(C):\n            if grid[r][c] == 'W':\n                dist[r][c] = 0\n                q.append((r, c))\n    while q:\n        r, c = q.pop()\n        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n            nr, nc = r + dr, c + dc\n            if 0 <= nr < R and 0 <= nc < C and grid[nr][nc] == '.' and dist[nr][nc] == -1:\n                dist[nr][nc] = dist[r][c] + 1\n                q.append((nr, nc))\n    best = 0\n    for r in range(R):\n        for c in range(C):\n            if grid[r][c] == '.':\n                if dist[r][c] == -1:\n                    return -1\n                best = max(best, dist[r][c])\n    return best",
+   "line": 12,
+   "fix": "r, c = q.popleft()",
+   "why": "pop() takes from the back, so it walks like a stack. BFS needs the queue's front to get shortest distances.",
+   "brokenIn": 62
+  },
+  "complexity": {
+   "options": [
+    "O(R + C)",
+    "O(R × C)",
+    "O((R × C)²)",
+    "O(W × R × C)"
+   ],
+   "answer": 1,
+   "why": "Every cell enters the queue at most once.",
+   "best": "O(R · C) time, O(R · C) space"
+  }
+ }
+}

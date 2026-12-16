@@ -1,0 +1,939 @@
+{
+ "lessons": [
+  {
+   "id": "top_products",
+   "n": 1,
+   "title": "Trending products",
+   "pattern": "Counting with a dictionary",
+   "difficulty": "Medium",
+   "like": {
+    "number": 692,
+    "title": "Top K Frequent Words",
+    "slug": "top-k-frequent-words"
+   },
+   "why": "Almost every Amazon problem starts by counting something: clicks, orders, items. If you can count fast with a dictionary, you've solved half of most problems.",
+   "idea": [
+    {
+     "kind": "p",
+     "text": "Think of a dictionary like a notebook. Every time you see a product, you find its page and add one tick. You never re-count from the start. You read the list once, so it's **O(n)**."
+    },
+    {
+     "kind": "p",
+     "text": "Python gives you `Counter`, which does the notebook for you. Then you sort the names by two things: most views first, and if there's a tie, alphabetical order. You do that with a sort key: `key=lambda p: (-count[p], p)`. The minus sign flips \"small first\" into \"big first\"."
+    }
+   ],
+   "statement": [
+    {
+     "kind": "p",
+     "text": "Amazon logs every product page view as the product's name. Given the list `views` and a number `k`, return the **k most viewed products**, most viewed first. If two products have the same number of views, the one that comes first alphabetically goes first."
+    },
+    {
+     "kind": "code",
+     "text": "top_products([\"echo\",\"kindle\",\"echo\",\"fire\",\"kindle\",\"echo\"], 2)\n→ [\"echo\", \"kindle\"]\n\ntop_products([\"b\",\"a\",\"c\",\"a\",\"b\",\"c\"], 2)\n→ [\"a\", \"b\"]      # all tied at 2, so alphabetical"
+    },
+    {
+     "kind": "p",
+     "text": "**Constraints:** 1 ≤ len(views) ≤ 10⁵, 1 ≤ k ≤ number of different products."
+    }
+   ],
+   "stub": "def top_products(views, k):\n    # your code here\n    pass\n",
+   "quiz": {
+    "question": "Two products both have 5 views: \"zoom\" and \"alexa\". Which comes first in the answer?",
+    "options": [
+     "\"zoom\", because it was seen first",
+     "\"alexa\", because ties go alphabetical",
+     "It doesn't matter"
+    ],
+    "answer": 1,
+    "why": "The tie-break rule is alphabetical, so \"alexa\" wins. In an OA, tie rules are where most hidden tests fail. Always read them twice."
+   },
+   "hints": [
+    "Count first. `from collections import Counter` then `cnt = Counter(views)`.",
+    "Sort the product names, not the views list: `sorted(cnt, key=...)`.",
+    "The key is `lambda p: (-cnt[p], p)`. Then take the first k with `[:k]`."
+   ],
+   "complexity": {
+    "brute": "For each product, count it with views.count(): O(n²)",
+    "best": "O(n + u log u) time, O(u) space (u = different products)",
+    "say": "One pass to count, then sorting only the distinct products."
+   },
+   "reference": "from collections import Counter, deque\n\ndef top_products(views, k):\n    cnt = Counter(views)\n    return sorted(cnt, key=lambda p: (-cnt[p], p))[:k]"
+  },
+  {
+   "id": "count_shipment_pairs",
+   "n": 2,
+   "title": "Matching shipments",
+   "pattern": "Dictionary of complements",
+   "difficulty": "Medium",
+   "like": {
+    "number": 1010,
+    "title": "Pairs of Songs With Total Durations Divisible by 60",
+    "slug": "pairs-of-songs-with-total-durations-divisible-by-60"
+   },
+   "why": "\"Count pairs that add up to something\" is a classic Amazon OA shape (Two Sum family). The brute force is two loops, O(n²), and it times out on 10⁵ items. The trick turns it into one pass.",
+   "idea": [
+    {
+     "kind": "p",
+     "text": "Instead of comparing every pair, walk through the list once and ask: **\"how many earlier items would complete me?\"**"
+    },
+    {
+     "kind": "p",
+     "text": "Two weights add up to a multiple of `m` when their **remainders** add up to `m` (or both are 0). So for each weight, compute `r = w % m`. The partner remainder it needs is `(m - r) % m`. Look up how many earlier weights had that remainder, add it to the total, then record your own remainder."
+    }
+   ],
+   "statement": [
+    {
+     "kind": "p",
+     "text": "A truck takes shipments in pairs. A pair `(i, j)` with `i < j` fits perfectly when `weights[i] + weights[j]` is divisible by `m`. Return how many pairs fit perfectly."
+    },
+    {
+     "kind": "code",
+     "text": "count_shipment_pairs([2, 4, 1, 5, 3], 3)\n→ 4      # (2,4) (2,1) (4,5) (1,5)\n\ncount_shipment_pairs([3, 6, 9], 3)\n→ 3"
+    },
+    {
+     "kind": "p",
+     "text": "**Constraints:** 1 ≤ len(weights) ≤ 10⁵, 0 ≤ weights\\[i\\] ≤ 10⁹, 1 ≤ m ≤ 10⁵."
+    }
+   ],
+   "stub": "def count_shipment_pairs(weights, m):\n    # your code here\n    pass\n",
+   "quiz": {
+    "question": "m = 5. A weight has remainder 2. Which remainder does its partner need?",
+    "options": [
+     "2",
+     "3",
+     "5",
+     "0"
+    ],
+    "answer": 1,
+    "why": "2 + 3 = 5, a multiple of 5. In general the partner is (m - r) % m. The \"% m\" handles r = 0, whose partner is also 0."
+   },
+   "hints": [
+    "Keep a Counter of remainders you've already seen.",
+    "For each w: `r = w % m`, then `total += seen[(m - r) % m]`.",
+    "Only after adding, do `seen[r] += 1`. If you add yourself first, you'd pair an item with itself."
+   ],
+   "complexity": {
+    "brute": "Check every pair: O(n²), about 5·10⁹ checks at n = 10⁵",
+    "best": "O(n) time, O(m) space",
+    "say": "Each weight is looked up and recorded once in a dictionary of remainders."
+   },
+   "reference": "from collections import Counter, deque\n\ndef count_shipment_pairs(weights, m):\n    seen = Counter()\n    total = 0\n    for w in weights:\n        r = w % m\n        total += seen[(m - r) % m]\n        seen[r] += 1\n    return total"
+  },
+  {
+   "id": "merge_delivery_windows",
+   "n": 3,
+   "title": "Delivery windows",
+   "pattern": "Sort, then sweep",
+   "difficulty": "Medium",
+   "like": {
+    "number": 56,
+    "title": "Merge Intervals",
+    "slug": "merge-intervals"
+   },
+   "why": "Interval problems (meetings, delivery slots, server uptime) are Amazon favourites. The move is almost always: sort by start, then walk once.",
+   "idea": [
+    {
+     "kind": "p",
+     "text": "Once windows are sorted by start time, a window can only overlap the **last window you kept**. So you compare each new window with the end of the last one."
+    },
+    {
+     "kind": "p",
+     "text": "If it starts before (or exactly when) the last one ends, stretch the last one's end. Otherwise it's a new separate window. Sorting costs O(n log n), the walk is O(n)."
+    }
+   ],
+   "statement": [
+    {
+     "kind": "p",
+     "text": "Customers pick delivery windows `[start, end]`. Windows that overlap **or touch** (one ends exactly when the next starts) should be merged. Return the merged windows sorted by start."
+    },
+    {
+     "kind": "code",
+     "text": "merge_delivery_windows([[1,3],[2,6],[8,10],[15,18]])\n→ [[1,6],[8,10],[15,18]]\n\nmerge_delivery_windows([[1,4],[4,5]])\n→ [[1,5]]          # touching counts"
+    },
+    {
+     "kind": "p",
+     "text": "**Constraints:** 1 ≤ len(windows) ≤ 10⁵, 0 ≤ start ≤ end ≤ 10⁹. Input is not sorted."
+    }
+   ],
+   "stub": "def merge_delivery_windows(windows):\n    # your code here\n    pass\n",
+   "quiz": {
+    "question": "Kept so far: \\[1, 10\\]. Next window: \\[2, 5\\]. What happens?",
+    "options": [
+     "New window \\[2,5\\] is added",
+     "Merged, the result stays \\[1,10\\]",
+     "Merged into \\[1,5\\]"
+    ],
+    "answer": 1,
+    "why": "\\[2,5\\] is fully inside. The end becomes max(10, 5) = 10. Forgetting the max() and writing end = 5 is the most common bug here."
+   },
+   "hints": [
+    "`for s, e in sorted(windows):` sorts by start automatically.",
+    "Keep `out = []`. If `out` is not empty and `s <= out[-1][1]`, they merge.",
+    "When merging: `out[-1][1] = max(out[-1][1], e)`. Otherwise `out.append([s, e])`."
+   ],
+   "complexity": {
+    "brute": "Keep merging any two overlapping windows until nothing changes: O(n²) or worse",
+    "best": "O(n log n) time, O(n) space",
+    "say": "Sorting dominates; the merge walk after it is one pass."
+   },
+   "reference": "def merge_delivery_windows(windows):\n    out = []\n    for s, e in sorted(windows):\n        if out and s <= out[-1][1]:\n            out[-1][1] = max(out[-1][1], e)\n        else:\n            out.append([s, e])\n    return out"
+  },
+  {
+   "id": "max_units",
+   "n": 4,
+   "title": "Load the truck",
+   "pattern": "Greedy after sorting",
+   "difficulty": "Easy",
+   "like": {
+    "number": 1710,
+    "title": "Maximum Units on a Truck",
+    "slug": "maximum-units-on-a-truck"
+   },
+   "why": "This one is a known Amazon OA question in spirit. Greedy means: at every step, take the best thing available right now, and it turns out to be optimal overall.",
+   "idea": [
+    {
+     "kind": "p",
+     "text": "Every slot on the truck is equal, so fill slots with the boxes worth the most units first. Sort box types by units per box, biggest first, then take as many as fit."
+    },
+    {
+     "kind": "p",
+     "text": "When does greedy work? When taking the best item now never blocks a better choice later. Here each box uses one slot, so it's safe."
+    }
+   ],
+   "statement": [
+    {
+     "kind": "p",
+     "text": "You have box types `boxes[i] = [count, units]`: there are `count` boxes of that type, each holding `units` units. The truck carries at most `truck_size` boxes. Return the maximum total units you can load."
+    },
+    {
+     "kind": "code",
+     "text": "max_units([[1,3],[2,2],[3,1]], 4)\n→ 8          # 1×3 + 2×2 + 1×1\n\nmax_units([[5,10],[2,5],[4,7],[3,9]], 10)\n→ 91"
+    },
+    {
+     "kind": "p",
+     "text": "**Constraints:** 1 ≤ len(boxes) ≤ 10⁵, 1 ≤ count, units ≤ 1000, 1 ≤ truck\\_size ≤ 10⁶."
+    }
+   ],
+   "stub": "def max_units(boxes, truck_size):\n    # your code here\n    pass\n",
+   "quiz": {
+    "question": "Truck has 3 slots left. Best remaining type is \\[5 boxes, 4 units\\]. How many do you take?",
+    "options": [
+     "5",
+     "3",
+     "0"
+    ],
+    "answer": 1,
+    "why": "min(count, slots left) = min(5, 3) = 3. Then the truck is full and you stop."
+   },
+   "hints": [
+    "Sort by units, biggest first: `sorted(boxes, key=lambda b: -b[1])`.",
+    "For each type: `take = min(count, truck_size)`, add `take * units`, subtract from truck\\_size.",
+    "Stop when truck\\_size hits 0. If boxes run out first, just return what you have."
+   ],
+   "complexity": {
+    "brute": "Try every way to fill the truck: exponential",
+    "best": "O(b log b) time, O(b) space (b = box types)",
+    "say": "Sort by units once, then one greedy pass that stops when the truck is full."
+   },
+   "reference": "def max_units(boxes, truck_size):\n    total = 0\n    for count, units in sorted(boxes, key=lambda b: -b[1]):\n        take = min(count, truck_size)\n        total += take * units\n        truck_size -= take\n        if truck_size == 0:\n            break\n    return total"
+  },
+  {
+   "id": "min_spread",
+   "n": 5,
+   "title": "Balanced servers",
+   "pattern": "Sort + fixed window",
+   "difficulty": "Easy",
+   "like": {
+    "number": 1984,
+    "title": "Minimum Difference Between Highest and Lowest of K Scores",
+    "slug": "minimum-difference-between-highest-and-lowest-of-k-scores"
+   },
+   "why": "\"Pick k items to minimise the difference\" looks like you need every combination. Sorting makes it a simple window.",
+   "idea": [
+    {
+     "kind": "p",
+     "text": "After sorting, the k values with the smallest spread are always **k neighbours** in the sorted list. Skipping a value in the middle can only make the spread bigger."
+    },
+    {
+     "kind": "p",
+     "text": "So slide a window of size k and check `a[i+k-1] - a[i]`. Take the smallest."
+    }
+   ],
+   "statement": [
+    {
+     "kind": "p",
+     "text": "Server `i` has load `loads[i]`. Pick exactly `k` servers for a cluster so that the difference between the highest and lowest load in the cluster is as small as possible. Return that smallest difference."
+    },
+    {
+     "kind": "code",
+     "text": "min_spread([9, 4, 1, 7], 2)\n→ 2        # pick 7 and 9\n\nmin_spread([10, 100, 300, 200, 1000, 20, 30], 3)\n→ 20       # 10, 20, 30"
+    },
+    {
+     "kind": "p",
+     "text": "**Constraints:** 1 ≤ k ≤ len(loads) ≤ 10⁵, 0 ≤ loads\\[i\\] ≤ 10⁹."
+    }
+   ],
+   "stub": "def min_spread(loads, k):\n    # your code here\n    pass\n",
+   "quiz": {
+    "question": "What's the answer when k = 1?",
+    "options": [
+     "The smallest load",
+     "0",
+     "It depends"
+    ],
+    "answer": 1,
+    "why": "One server: highest = lowest, so the spread is 0. Edge cases like this are always in the hidden tests."
+   },
+   "hints": [
+    "`a = sorted(loads)`.",
+    "Windows start at i = 0 … len(a) - k.",
+    "`min(a[i+k-1] - a[i] for i in range(len(a)-k+1))`"
+   ],
+   "complexity": {
+    "brute": "Try every group of k servers: C(n, k), hopeless",
+    "best": "O(n log n) time, O(n) space",
+    "say": "After sorting, the best group is k neighbours, so one window pass."
+   },
+   "reference": "def min_spread(loads, k):\n    a = sorted(loads)\n    return min(a[i + k - 1] - a[i] for i in range(len(a) - k + 1))"
+  },
+  {
+   "id": "longest_restock",
+   "n": 6,
+   "title": "Warehouse restock",
+   "pattern": "Sliding window",
+   "difficulty": "Medium",
+   "like": {
+    "number": 1004,
+    "title": "Max Consecutive Ones III",
+    "slug": "max-consecutive-ones-iii"
+   },
+   "why": "Sliding window is probably the single most common Amazon OA pattern. Whenever you see \"longest / shortest contiguous stretch where some rule holds\", think window.",
+   "idea": [
+    {
+     "kind": "p",
+     "text": "Keep two pointers, `left` and `right`. Move `right` forward one step at a time to grow the window. If the window breaks the rule (more than k empty days), move `left` forward until it's valid again."
+    },
+    {
+     "kind": "p",
+     "text": "Each pointer only moves forward, so the whole thing is **O(n)**, even though there's a loop inside a loop. That's the key insight to say out loud in an interview."
+    }
+   ],
+   "statement": [
+    {
+     "kind": "p",
+     "text": "`stock[i]` is a shelf's stock on day `i`. A day with `0` is an empty day. You can send a restock truck on at most `k` empty days, which turns them into stocked days. Return the length of the longest run of consecutive stocked days you can create."
+    },
+    {
+     "kind": "code",
+     "text": "longest_restock([3, 0, 2, 0, 0, 5, 1], 2)\n→ 5        # restock days 3 and 4 → days 2..6\n\nlongest_restock([0, 0, 0], 0)\n→ 0"
+    },
+    {
+     "kind": "p",
+     "text": "**Constraints:** 1 ≤ len(stock) ≤ 10⁵, 0 ≤ k ≤ len(stock)."
+    }
+   ],
+   "stub": "def longest_restock(stock, k):\n    # your code here\n    pass\n",
+   "quiz": {
+    "question": "Why is this O(n) even though there's a while-loop inside the for-loop?",
+    "options": [
+     "Because the while-loop runs only once",
+     "Because left only moves forward, so it moves at most n times in total",
+     "It's actually O(n²)"
+    ],
+    "answer": 1,
+    "why": "Across the whole run, left moves at most n steps total. So the work is about 2n steps. Saying this out loud is exactly what an interviewer wants to hear."
+   },
+   "hints": [
+    "Track `zeros` = number of empty days inside the window.",
+    "When you add `stock[right]` and it's 0, zeros += 1. Then `while zeros > k:` move left (and if stock\\[left\\] was 0, zeros -= 1).",
+    "After the while-loop the window is valid: `best = max(best, right - left + 1)`."
+   ],
+   "complexity": {
+    "brute": "Check every start and end: O(n²)",
+    "best": "O(n) time, O(1) space",
+    "say": "Left and right each move forward at most n times in total."
+   },
+   "reference": "def longest_restock(stock, k):\n    best = left = zeros = 0\n    for right, s in enumerate(stock):\n        if s == 0:\n            zeros += 1\n        while zeros > k:\n            if stock[left] == 0:\n                zeros -= 1\n            left += 1\n        best = max(best, right - left + 1)\n    return best"
+  },
+  {
+   "id": "count_balanced_windows",
+   "n": 7,
+   "title": "Inventory balance",
+   "pattern": "Prefix sums + dictionary",
+   "difficulty": "Medium",
+   "like": {
+    "number": 560,
+    "title": "Subarray Sum Equals K",
+    "slug": "subarray-sum-equals-k"
+   },
+   "why": "When numbers can be negative, sliding window stops working. Prefix sums are the fix, and Amazon likes to test whether you notice that.",
+   "idea": [
+    {
+     "kind": "p",
+     "text": "Let `prefix` be the running total. The sum of a stretch from i to j equals `prefix[j] - prefix[i-1]`. So a stretch sums to target when an **earlier** running total equals `current - target`."
+    },
+    {
+     "kind": "p",
+     "text": "Keep a dictionary of how many times each running total has appeared. Start it with `{0: 1}` so stretches that start at index 0 are counted."
+    }
+   ],
+   "statement": [
+    {
+     "kind": "p",
+     "text": "`changes[i]` is the net stock change on day `i` (it can be negative). Count the number of contiguous stretches of days whose total change is exactly `target`."
+    },
+    {
+     "kind": "code",
+     "text": "count_balanced_windows([1, 1, 1], 2)\n→ 2\n\ncount_balanced_windows([3, -1, -2, 4, -4], 0)\n→ 3     # [3,-1,-2], [-1,-2,4,-4]... and [4,-4]"
+    },
+    {
+     "kind": "p",
+     "text": "**Constraints:** 1 ≤ len(changes) ≤ 10⁵, −1000 ≤ changes\\[i\\] ≤ 1000."
+    }
+   ],
+   "stub": "def count_balanced_windows(changes, target):\n    # your code here\n    pass\n",
+   "quiz": {
+    "question": "Why doesn't the sliding window from lesson 6 work here?",
+    "options": [
+     "Because the list is too long",
+     "Because negative numbers mean growing the window can make the sum smaller",
+     "It does work"
+    ],
+    "answer": 1,
+    "why": "Sliding window needs \"growing only adds\". With negatives, you can't decide which way to move. Prefix sums don't care about signs."
+   },
+   "hints": [
+    "`seen = Counter({0: 1})`, `s = 0`, `total = 0`.",
+    "For each x: `s += x`, then `total += seen[s - target]`.",
+    "Then record it: `seen[s] += 1`."
+   ],
+   "complexity": {
+    "brute": "Sum every subarray: O(n²)",
+    "best": "O(n) time, O(n) space",
+    "say": "One pass with a running total and a dictionary of earlier running totals."
+   },
+   "reference": "from collections import Counter, deque\n\ndef count_balanced_windows(changes, target):\n    seen = Counter({0: 1})\n    s = total = 0\n    for x in changes:\n        s += x\n        total += seen[s - target]\n        seen[s] += 1\n    return total"
+  },
+  {
+   "id": "days_until_cheaper",
+   "n": 8,
+   "title": "Price drop alert",
+   "pattern": "Monotonic stack",
+   "difficulty": "Medium",
+   "like": {
+    "number": 739,
+    "title": "Daily Temperatures",
+    "slug": "daily-temperatures"
+   },
+   "why": "\"For each item, find the next bigger / smaller one\" is a stack problem. Two loops is O(n²). A stack does it in O(n).",
+   "idea": [
+    {
+     "kind": "p",
+     "text": "Keep a stack of days that are **still waiting** for a cheaper price. When a new price arrives, it answers everyone on the stack who is more expensive: pop them and write down the distance."
+    },
+    {
+     "kind": "p",
+     "text": "Whatever's left on the stack at the end never got a cheaper day, so their answer stays 0. Each day is pushed once and popped at most once: O(n)."
+    }
+   ],
+   "statement": [
+    {
+     "kind": "p",
+     "text": "`prices[i]` is a product's price on day `i`. For each day, return how many days you'd wait until the price is **strictly lower**. If it never drops, use `0`."
+    },
+    {
+     "kind": "code",
+     "text": "days_until_cheaper([5, 7, 4, 6, 3])\n→ [2, 1, 2, 1, 0]\n\ndays_until_cheaper([1, 2, 3])\n→ [0, 0, 0]"
+    },
+    {
+     "kind": "p",
+     "text": "**Constraints:** 1 ≤ len(prices) ≤ 10⁵, 1 ≤ prices\\[i\\] ≤ 10⁹."
+    }
+   ],
+   "stub": "def days_until_cheaper(prices):\n    # your code here\n    pass\n",
+   "quiz": {
+    "question": "What do we store on the stack: prices or day indexes?",
+    "options": [
+     "Prices",
+     "Day indexes",
+     "Both work the same"
+    ],
+    "answer": 1,
+    "why": "Indexes. You need the index to compute the distance (i - j) and to write the answer in the right place. You can always get the price with prices\\[j\\]."
+   },
+   "hints": [
+    "`res = [0] * len(prices)`, `stack = []`.",
+    "For each i: `while stack and prices[stack[-1]] > prices[i]:` pop j, set `res[j] = i - j`.",
+    "Then `stack.append(i)`."
+   ],
+   "complexity": {
+    "brute": "For each day, scan forward: O(n²)",
+    "best": "O(n) time, O(n) space",
+    "say": "Every day is pushed once and popped at most once."
+   },
+   "reference": "def days_until_cheaper(prices):\n    res = [0] * len(prices)\n    stack = []\n    for i, p in enumerate(prices):\n        while stack and prices[stack[-1]] > p:\n            j = stack.pop()\n            res[j] = i - j\n        stack.append(i)\n    return res"
+  },
+  {
+   "id": "min_server_speed",
+   "n": 9,
+   "title": "Server speed",
+   "pattern": "Binary search on the answer",
+   "difficulty": "Medium",
+   "like": {
+    "number": 875,
+    "title": "Koko Eating Bananas",
+    "slug": "koko-eating-bananas"
+   },
+   "why": "This shows up a lot at Amazon (ship packages in D days, Koko bananas). The trick isn't obvious until you've seen it once: you binary-search the **answer**, not the array.",
+   "idea": [
+    {
+     "kind": "p",
+     "text": "Ask: \"if the speed were s, could we finish in time?\" That check is easy, O(n). And it has a nice shape: if speed s works, every faster speed works too. So the answers look like `no no no no YES YES YES`."
+    },
+    {
+     "kind": "p",
+     "text": "Binary search finds the first YES in about 30 checks, even if speeds go up to 10⁹. Total: O(n log max)."
+    }
+   ],
+   "statement": [
+    {
+     "kind": "p",
+     "text": "A server processes jobs one at a time. With speed `s`, a job of size `x` takes `ceil(x / s)` hours. Return the **minimum integer speed** that finishes all jobs within `hours` hours."
+    },
+    {
+     "kind": "code",
+     "text": "min_server_speed([3, 6, 7, 11], 8)\n→ 4\n\nmin_server_speed([30, 11, 23, 4, 20], 5)\n→ 30"
+    },
+    {
+     "kind": "p",
+     "text": "**Constraints:** 1 ≤ len(jobs) ≤ 10⁵ ≤ … , len(jobs) ≤ hours ≤ 10⁹, 1 ≤ jobs\\[i\\] ≤ 10⁹."
+    }
+   ],
+   "stub": "def min_server_speed(jobs, hours):\n    # your code here\n    pass\n",
+   "quiz": {
+    "question": "Why is the highest speed we ever need equal to max(jobs)?",
+    "options": [
+     "Because at that speed every job takes exactly 1 hour, and hours ≥ number of jobs",
+     "Because it's a guess",
+     "Because the average job is smaller"
+    ],
+    "answer": 0,
+    "why": "At speed max(jobs) each job takes 1 hour, and we're told hours ≥ len(jobs). So max(jobs) always works: a safe upper bound."
+   },
+   "hints": [
+    "Write `def can(s): return sum((x + s - 1) // s for x in jobs) <= hours`. That's ceil without floats.",
+    "`lo, hi = 1, max(jobs)`. While `lo < hi`: `mid = (lo + hi) // 2`.",
+    "If `can(mid)`: `hi = mid` (it might be the answer). Else `lo = mid + 1`. Return lo."
+   ],
+   "complexity": {
+    "brute": "Try every speed from 1 up: O(n · max)",
+    "best": "O(n log max) time, O(1) space",
+    "say": "About 30 binary-search steps, each one an O(n) check."
+   },
+   "reference": "def min_server_speed(jobs, hours):\n    lo, hi = 1, max(jobs)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if sum((j + mid - 1) // mid for j in jobs) <= hours:\n            hi = mid\n        else:\n            lo = mid + 1\n    return lo"
+  },
+  {
+   "id": "farthest_from_warehouse",
+   "n": 10,
+   "title": "Farthest customer",
+   "pattern": "Multi-source BFS on a grid",
+   "difficulty": "Medium",
+   "like": {
+    "number": 1162,
+    "title": "As Far from Land as Possible",
+    "slug": "as-far-from-land-as-possible"
+   },
+   "why": "Grids show up in Amazon OAs all the time (robots, warehouses, rotting oranges). BFS gives shortest distances when every step costs the same.",
+   "idea": [
+    {
+     "kind": "p",
+     "text": "Put **all warehouses** in the queue at the start, at distance 0. BFS spreads out from all of them at once, like ripples from several stones. The first time a ripple reaches a cell, that's its shortest distance to *any* warehouse."
+    },
+    {
+     "kind": "p",
+     "text": "Use `collections.deque` for the queue (`popleft` is O(1); `list.pop(0)` is O(n) and can time out)."
+    }
+   ],
+   "statement": [
+    {
+     "kind": "p",
+     "text": "The city is a grid of strings: `'W'` is a warehouse, `'.'` is a customer street, `'#'` is blocked. Robots move up/down/left/right, one cell per minute, and can't enter `'#'`. Return the largest distance from any `'.'` cell to its nearest warehouse. If some `'.'` cell can't be reached, return `-1`. If there are no `'.'` cells, return `0`."
+    },
+    {
+     "kind": "code",
+     "text": "farthest_from_warehouse([\"W..\",\n                         \".#.\",\n                         \"...\"])\n→ 4\n\nfarthest_from_warehouse([\"W#.\",\n                         \"##.\"])\n→ -1"
+    },
+    {
+     "kind": "p",
+     "text": "**Constraints:** 1 ≤ rows, cols ≤ 300."
+    }
+   ],
+   "stub": "from collections import deque\n\ndef farthest_from_warehouse(grid):\n    # your code here\n    pass\n",
+   "quiz": {
+    "question": "Why start BFS from all warehouses together, instead of running BFS once per warehouse?",
+    "options": [
+     "It gives the same answer, much faster",
+     "It's required by Python",
+     "It gives a different answer"
+    ],
+    "answer": 0,
+    "why": "One BFS from every warehouse at once reaches each cell first from its nearest warehouse. Running one BFS per warehouse would repeat the work many times over."
+   },
+   "hints": [
+    "Make `dist` as a 2D list of -1. Put every 'W' in the deque with dist 0.",
+    "Pop a cell, try the 4 neighbours. If inside the grid, is '.', and dist is -1: set dist = current + 1 and append it.",
+    "At the end, scan every '.': if any dist is -1 return -1, else return the max (or 0 if none)."
+   ],
+   "complexity": {
+    "brute": "BFS from every warehouse separately: O(W · R · C)",
+    "best": "O(R · C) time, O(R · C) space",
+    "say": "Every cell enters the queue at most once."
+   },
+   "reference": "from collections import Counter, deque\n\ndef farthest_from_warehouse(grid):\n    R, C = len(grid), len(grid[0])\n    dist = [[-1] * C for _ in range(R)]\n    q = deque()\n    for r in range(R):\n        for c in range(C):\n            if grid[r][c] == 'W':\n                dist[r][c] = 0\n                q.append((r, c))\n    while q:\n        r, c = q.popleft()\n        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n            nr, nc = r + dr, c + dc\n            if 0 <= nr < R and 0 <= nc < C and grid[nr][nc] == '.' and dist[nr][nc] == -1:\n                dist[nr][nc] = dist[r][c] + 1\n                q.append((nr, nc))\n    best = 0\n    for r in range(R):\n        for c in range(C):\n            if grid[r][c] == '.':\n                if dist[r][c] == -1:\n                    return -1\n                best = max(best, dist[r][c])\n    return best"
+  }
+ ],
+ "cards": [
+  {
+   "id": "tally",
+   "lessonId": "top_products",
+   "name": "The Tally",
+   "hook": "A clipboard guy making tally marks at the door, one stroke per visitor.",
+   "triggers": [
+    "how many times does each appear",
+    "most frequent / top k",
+    "find duplicates",
+    "group by value"
+   ],
+   "skeleton": "from collections import Counter\n\ndef top_k(items, k):\n    count = Counter(items)\n    # sort by count desc, then name asc for ties\n    ranked = sorted(count, key=lambda x: (-count[x], x))\n    return ranked[:k]",
+   "complexity": "O(n) to count, O(u log u) to rank u unique items",
+   "trap": "Forgetting a tie-break rule. Equal counts must still come out in a defined order.",
+   "mnemonic": "If you are counting by eye, you are doing it wrong. Hire a dictionary."
+  },
+  {
+   "id": "matchmaker",
+   "lessonId": "count_shipment_pairs",
+   "name": "The Matchmaker",
+   "hook": "Everyone arrives alone, checks the guest book for their perfect match, then signs in.",
+   "triggers": [
+    "count pairs that sum to",
+    "two values that add up to",
+    "divisible by m",
+    "how many pairs (i, j)"
+   ],
+   "skeleton": "from collections import Counter\n\ndef count_pairs(nums, m):\n    seen = Counter()\n    total = 0\n    for x in nums:\n        r = x % m\n        total += seen[(m - r) % m]   # match first\n        seen[r] += 1                 # then sign in\n    return total",
+   "complexity": "O(n) time, O(m) space",
+   "trap": "Adding x to the book before looking up its match, so it pairs with itself.",
+   "mnemonic": "Look for your date first. Sign the guest book second."
+  },
+  {
+   "id": "zipper",
+   "lessonId": "merge_delivery_windows",
+   "name": "The Zipper",
+   "hook": "Line everything up by start time, then zip: overlap and the teeth merge, gap and a new row begins.",
+   "triggers": [
+    "merge overlapping intervals",
+    "ranges / windows / meetings",
+    "minimum rooms or merges",
+    "do any two overlap"
+   ],
+   "skeleton": "def merge(windows):\n    windows.sort()\n    out = []\n    for s, e in windows:\n        if out and s <= out[-1][1]:\n            out[-1][1] = max(out[-1][1], e)\n        else:\n            out.append([s, e])\n    return out",
+   "complexity": "O(n log n) for the sort, O(n) sweep",
+   "trap": "Setting the end to e instead of max(end, e), which shrinks a window that fully contains the next one.",
+   "mnemonic": "Sort first, argue later."
+  },
+  {
+   "id": "hungry",
+   "lessonId": "max_units",
+   "name": "The Hungry Hippo",
+   "hook": "Always grab the juiciest thing first and stop when the mouth is full.",
+   "triggers": [
+    "maximize total value",
+    "limited capacity / budget",
+    "pick the best first",
+    "at most k items"
+   ],
+   "skeleton": "def max_units(boxes, capacity):\n    # boxes: [(count, units_per_box), ...]\n    total = 0\n    for count, units in sorted(boxes, key=lambda b: -b[1]):\n        take = min(count, capacity)\n        total += take * units\n        capacity -= take\n        if capacity == 0:\n            break\n    return total",
+   "complexity": "O(n log n) for the sort",
+   "trap": "Sorting by the wrong key (box count instead of value per box), or forgetting that the last item may be only partly taken.",
+   "mnemonic": "Greedy is only smart when you sort by the right thing."
+  },
+  {
+   "id": "picture-frame",
+   "lessonId": "min_spread",
+   "name": "The Picture Frame",
+   "hook": "Sorted values sit on a shelf. Slide a frame of exactly k across and keep the tightest shot.",
+   "triggers": [
+    "smallest difference among k items",
+    "choose k so max - min is least",
+    "closest group of k",
+    "minimize the spread"
+   ],
+   "skeleton": "def min_spread(loads, k):\n    a = sorted(loads)\n    return min(a[i + k - 1] - a[i]\n               for i in range(len(a) - k + 1))",
+   "complexity": "O(n log n) time",
+   "trap": "Off-by-one: the last frame starts at len(a) - k, so range goes to len(a) - k + 1.",
+   "mnemonic": "After sorting, the best group is always a neighbourhood."
+  },
+  {
+   "id": "caterpillar",
+   "lessonId": "longest_restock",
+   "name": "The Caterpillar",
+   "hook": "The head munches forward; whenever the rules break, the tail catches up until it is legal again.",
+   "triggers": [
+    "longest subarray with at most k",
+    "contiguous stretch",
+    "longest substring without repeating",
+    "shortest window that contains"
+   ],
+   "skeleton": "def longest(stock, k):\n    best = left = bad = 0\n    for right, s in enumerate(stock):\n        if s == 0:\n            bad += 1\n        while bad > k:               # window too dirty\n            if stock[left] == 0:\n                bad -= 1\n            left += 1\n        best = max(best, right - left + 1)\n    return best",
+   "complexity": "O(n) time, O(1) space",
+   "trap": "Measuring the length before the while loop has repaired the window, or using if instead of while.",
+   "mnemonic": "Head eats, tail fixes. Never the other way round."
+  },
+  {
+   "id": "ladder",
+   "lessonId": "count_balanced_windows",
+   "name": "The Ladder",
+   "hook": "Climb with a running total. Two rungs at the same height mean the stretch between them netted zero.",
+   "triggers": [
+    "count subarrays with sum k",
+    "balanced / equal numbers of",
+    "sum of a range",
+    "subarray divisible by"
+   ],
+   "skeleton": "from collections import Counter\n\ndef count_sum_k(nums, k):\n    seen = Counter({0: 1})   # empty prefix\n    run = total = 0\n    for x in nums:\n        run += x\n        total += seen[run - k]\n        seen[run] += 1\n    return total",
+   "complexity": "O(n) time, O(n) space",
+   "trap": "Forgetting to seed the dictionary with {0: 1}, which loses every subarray that starts at index 0.",
+   "mnemonic": "Same rung twice means you went nowhere. Count it."
+  },
+  {
+   "id": "bouncer",
+   "lessonId": "days_until_cheaper",
+   "name": "The Bouncer",
+   "hook": "A queue at the door; each newcomer throws out everyone they beat, and the thrown-out finally learn their answer.",
+   "triggers": [
+    "next greater / smaller element",
+    "how many days until warmer",
+    "nearest value to the right",
+    "span of consecutive days"
+   ],
+   "skeleton": "def days_until_cheaper(p):\n    ans = [0] * len(p)\n    stack = []                       # indices, waiting\n    for i, x in enumerate(p):\n        while stack and x < p[stack[-1]]:\n            j = stack.pop()\n            ans[j] = i - j\n        stack.append(i)\n    return ans",
+   "complexity": "O(n) time, since each index is pushed and popped once",
+   "trap": "Storing values instead of indices, so you cannot compute the distance. Or using the wrong comparison direction.",
+   "mnemonic": "The stack holds everyone still waiting for good news."
+  },
+  {
+   "id": "guess",
+   "lessonId": "min_server_speed",
+   "name": "Guess the Number",
+   "hook": "Do not search the answers by hand. Pick a guess, ask \"does it work?\", and halve the range.",
+   "triggers": [
+    "minimum speed / capacity such that",
+    "smallest x that makes it feasible",
+    "maximize the minimum",
+    "finish within h hours"
+   ],
+   "skeleton": "def min_speed(jobs, hours):\n    lo, hi = 1, max(jobs)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if sum((j + mid - 1) // mid for j in jobs) <= hours:\n            hi = mid          # works: try smaller\n        else:\n            lo = mid + 1      # fails: go bigger\n    return lo",
+   "complexity": "O(n log M) where M is the answer range",
+   "trap": "Infinite loop from hi = mid - 1 or lo = mid mixed with the wrong midpoint. Pick one template and keep it.",
+   "mnemonic": "Yes, so go lower. No, so go higher. Repeat until bored."
+  },
+  {
+   "id": "ripples",
+   "lessonId": "farthest_from_warehouse",
+   "name": "Ripples",
+   "hook": "Drop a pebble in every warehouse at once. The ring that reaches a house last is the answer.",
+   "triggers": [
+    "shortest distance on a grid",
+    "nearest source for every cell",
+    "minimum steps / spreads each minute",
+    "farthest from any"
+   ],
+   "skeleton": "from collections import deque\n\ndef spread(grid):\n    R, C = len(grid), len(grid[0])\n    dist = [[-1] * C for _ in range(R)]\n    q = deque()\n    for r in range(R):\n        for c in range(C):\n            if grid[r][c] == 'W':\n                dist[r][c] = 0\n                q.append((r, c))\n    while q:\n        r, c = q.popleft()\n        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n            nr, nc = r + dr, c + dc\n            if 0 <= nr < R and 0 <= nc < C and dist[nr][nc] == -1 and grid[nr][nc] == '.':\n                dist[nr][nc] = dist[r][c] + 1\n                q.append((nr, nc))\n    return dist",
+   "complexity": "O(R * C) time and space",
+   "trap": "Marking cells visited when you pop them instead of when you push them, or starting one BFS per source.",
+   "mnemonic": "One queue, many pebbles, no repeats."
+  }
+ ],
+ "drills": [
+  {
+   "id": "total",
+   "n": 1,
+   "title": "Add them up",
+   "skill": "for loop, accumulator",
+   "statement": [
+    {
+     "kind": "p",
+     "text": "Return the sum of `nums` **without** using `sum()`."
+    },
+    {
+     "kind": "code",
+     "text": "total([4, 1, 5]) → 10\ntotal([]) → 0"
+    }
+   ],
+   "stub": "def total(nums):\n    pass\n",
+   "peek": "result = 0\nfor x in nums:\n    result += x\nreturn result"
+  },
+  {
+   "id": "first_negative",
+   "n": 2,
+   "title": "First negative",
+   "skill": "enumerate, early return",
+   "statement": [
+    {
+     "kind": "p",
+     "text": "Return the **index** of the first negative number, or `-1` if there isn't one."
+    },
+    {
+     "kind": "code",
+     "text": "first_negative([3, 0, -2, -7]) → 2\nfirst_negative([1, 2]) → -1"
+    }
+   ],
+   "stub": "def first_negative(nums):\n    pass\n",
+   "peek": "for i, x in enumerate(nums):\n    if x < 0:\n        return i\nreturn -1"
+  },
+  {
+   "id": "letter_counts",
+   "n": 3,
+   "title": "Count letters",
+   "skill": "dict, .get()",
+   "statement": [
+    {
+     "kind": "p",
+     "text": "Return a dictionary mapping each character of `s` to how many times it appears. Do it with a plain dict (no Counter) to practise the syntax."
+    },
+    {
+     "kind": "code",
+     "text": "letter_counts(\"banana\") → {\"b\": 1, \"a\": 3, \"n\": 2}"
+    }
+   ],
+   "stub": "def letter_counts(s):\n    pass\n",
+   "peek": "counts = {}\nfor ch in s:\n    counts[ch] = counts.get(ch, 0) + 1\nreturn counts"
+  },
+  {
+   "id": "even_squares",
+   "n": 4,
+   "title": "Squares of evens",
+   "skill": "list comprehension",
+   "statement": [
+    {
+     "kind": "p",
+     "text": "Return a list of the squares of the even numbers, in the same order. Try a one-line list comprehension."
+    },
+    {
+     "kind": "code",
+     "text": "even_squares([1, 2, 3, 4]) → [4, 16]"
+    }
+   ],
+   "stub": "def even_squares(nums):\n    pass\n",
+   "peek": "return [x * x for x in nums if x % 2 == 0]"
+  },
+  {
+   "id": "sort_words",
+   "n": 5,
+   "title": "Sort by two rules",
+   "skill": "sorted with key, tuples",
+   "statement": [
+    {
+     "kind": "p",
+     "text": "Sort words by length (short first). Words with the same length go alphabetically."
+    },
+    {
+     "kind": "code",
+     "text": "sort_words([\"pear\", \"fig\", \"apple\", \"kiwi\"]) → [\"fig\", \"kiwi\", \"pear\", \"apple\"]"
+    }
+   ],
+   "stub": "def sort_words(words):\n    pass\n",
+   "peek": "return sorted(words, key=lambda w: (len(w), w))"
+  },
+  {
+   "id": "reverse_words",
+   "n": 6,
+   "title": "Reverse the words",
+   "skill": "split, join, slicing",
+   "statement": [
+    {
+     "kind": "p",
+     "text": "Return the words of the sentence in reverse order, separated by single spaces."
+    },
+    {
+     "kind": "code",
+     "text": "reverse_words(\"ship it today\") → \"today it ship\"\nreverse_words(\"  hi   there \") → \"there hi\""
+    }
+   ],
+   "stub": "def reverse_words(s):\n    pass\n",
+   "peek": "words = s.split()      # split() with no argument also drops extra spaces\nreturn \" \".join(words[::-1])"
+  },
+  {
+   "id": "is_palindrome",
+   "n": 7,
+   "title": "Palindrome",
+   "skill": "while loop, two pointers",
+   "statement": [
+    {
+     "kind": "p",
+     "text": "Return `True` if `s` reads the same forwards and backwards. Use two pointers with a `while` loop, not `s[::-1]`."
+    },
+    {
+     "kind": "code",
+     "text": "is_palindrome(\"level\") → True\nis_palindrome(\"amazon\") → False"
+    }
+   ],
+   "stub": "def is_palindrome(s):\n    pass\n",
+   "peek": "i, j = 0, len(s) - 1\nwhile i < j:\n    if s[i] != s[j]:\n        return False\n    i += 1\n    j -= 1\nreturn True"
+  },
+  {
+   "id": "min_max",
+   "n": 8,
+   "title": "Min and max in one pass",
+   "skill": "tuples, multiple returns",
+   "statement": [
+    {
+     "kind": "p",
+     "text": "Return a tuple `(smallest, largest)` in **one** loop, without `min()` or `max()`. The list has at least one number."
+    },
+    {
+     "kind": "code",
+     "text": "min_max([4, -1, 9, 3]) → (-1, 9)"
+    }
+   ],
+   "stub": "def min_max(nums):\n    pass\n",
+   "peek": "lo = hi = nums[0]\nfor x in nums:\n    if x < lo: lo = x\n    if x > hi: hi = x\nreturn lo, hi"
+  },
+  {
+   "id": "has_duplicates",
+   "n": 9,
+   "title": "Any duplicates?",
+   "skill": "set",
+   "statement": [
+    {
+     "kind": "p",
+     "text": "Return `True` if any value appears twice. Make it O(n) with a set."
+    },
+    {
+     "kind": "code",
+     "text": "has_duplicates([1, 2, 3, 1]) → True\nhas_duplicates([1, 2, 3]) → False"
+    }
+   ],
+   "stub": "def has_duplicates(nums):\n    pass\n",
+   "peek": "seen = set()\nfor x in nums:\n    if x in seen:\n        return True\n    seen.add(x)\nreturn False"
+  },
+  {
+   "id": "k_smallest",
+   "n": 10,
+   "title": "k smallest",
+   "skill": "heapq",
+   "statement": [
+    {
+     "kind": "p",
+     "text": "Return the `k` smallest numbers, sorted small to large. Use `heapq`."
+    },
+    {
+     "kind": "code",
+     "text": "k_smallest([5, 1, 9, 3, 7], 2) → [1, 3]"
+    }
+   ],
+   "stub": "import heapq\n\ndef k_smallest(nums, k):\n    pass\n",
+   "peek": "import heapq\nreturn heapq.nsmallest(k, nums)   # already sorted\n# or: heapq.heapify(nums), then heapq.heappop(nums) k times"
+  }
+ ]
+}
