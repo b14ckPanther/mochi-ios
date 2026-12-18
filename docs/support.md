@@ -24,4 +24,4 @@ Mochi naps after two quiet minutes. Tap Mochi to wake it up.
 
 ## Contact
 
-Email: CONTACT_EMAIL
+Email: nouraldenmousa.is@gmail.com
