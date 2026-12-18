@@ -111,7 +111,7 @@ struct OnboardingView: View {
     // MARK: the script
 
     private func play() {
-        runtime.onEvent = { Haptics.mochi($0) }
+        runtime.onEvent = { Haptics.mochi($0); Sound.mochi($0) }
         if reduceMotion {
             script = Task {
                 withAnimation(.easeInOut(duration: 0.5)) { mochiVisible = true }
