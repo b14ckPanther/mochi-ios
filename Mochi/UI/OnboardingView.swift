@@ -6,7 +6,7 @@ struct OnboardingView: View {
     let done: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.verticalSizeClass) private var vSize
-    @State private var runtime = MochiRuntime()
+    @State private var runtime = MochiStock.shared.intro ?? MochiStock.shared.home ?? MochiRuntime()
     @State private var mood: MochiMood = .idle
     @State private var phase: Phase = .intro
     @State private var line = ""
@@ -32,7 +32,8 @@ struct OnboardingView: View {
         }
         .contentShape(.rect)
         .onTapGesture { if phase == .intro { skip() } }
-        .onAppear(perform: play)
+        .onAppear { if MochiStock.shared.revealed { play() } }
+        .onChange(of: MochiStock.shared.revealed) { _, r in if r { play() } }
         .onDisappear { script?.cancel() }
         .onChange(of: page) { _, p in mood = p == 0 ? .happy : .laugh }
         .accessibilityAction(named: "Skip intro") { skip() }
@@ -111,7 +112,7 @@ struct OnboardingView: View {
     // MARK: the script
 
     private func play() {
-        runtime.onEvent = { Haptics.mochi($0) }
+        runtime.onEvent = { Haptics.mochi($0); Sound.mochi($0) }
         if reduceMotion {
             script = Task {
                 withAnimation(.easeInOut(duration: 0.5)) { mochiVisible = true }

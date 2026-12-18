@@ -1,98 +1,130 @@
+<p align="center">
+  <img src="media/readme/hero.png" alt="Mochi, a small orange 3D character, on three iPhone screens: today's practice, a predict-the-output card, and a progress streak" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/b14ckPanther/mochi-ios/actions/workflows/ci.yml"><img src="https://github.com/b14ckPanther/mochi-ios/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/iOS-26%2B-1A1A1A" alt="iOS 26+">
+  <img src="https://img.shields.io/badge/Swift-6%20strict%20concurrency-D97757" alt="Swift 6">
+  <img src="https://img.shields.io/badge/dependencies-0-1A1A1A" alt="No dependencies">
+</p>
+
 # Mochi for iPhone and iPad
 
-A native companion to [Mochi](https://mochi.darb.co.il): the same 3D Mochi, rendered with SceneKit, plus five practice cards a day, lessons with hints, streaks and a Home Screen widget. SwiftUI, Swift 6, iOS 26 and later. No third-party code.
+Mochi is a small teacher for coding interviews. On the web ([mochi.darb.co.il](https://mochi.darb.co.il), [source](https://github.com/b14ckPanther/mochi)) it sits beside your editor and helps without handing out answers. This is the native app: the same 3D Mochi, rebuilt in SwiftUI and SceneKit, with five practice cards a day you can do on the bus.
 
-## Build
+<img src="media/readme/intro.gif" alt="Mochi drops in, lands with a squash, his sprout blooms, and he says hi" width="260" align="right">
 
-Requirements: Xcode 27 and XcodeGen (`brew install xcodegen`).
+**What you can do**
+
+- **Five cards a day.** Predict what a function returns, tap the line with the bug, pick the time complexity, answer a quick check, and name the pattern a problem is hinting at. About two minutes.
+- **Learn the ten core patterns.** Each lesson has the problem, hints from Mochi one step at a time, the idea, and its complexity.
+- **Keep a streak.** A 15-week calendar, accuracy and levels. Mochi's sprout grows petals, then an ember, then a crown.
+- **Play with Mochi.** Pet his head for hearts, poke him three times and he gets dizzy, drag him and he wobbles like jelly. His eyes follow your finger, and he falls asleep if you leave him alone.
+- **Home Screen widget.** Mochi naps there until you finish the day's cards.
+
+Works on iPad with a sidebar layout, pointer hover, Split View and Stage Manager. Light and dark mode, Dynamic Type, VoiceOver labels, and a calm version of every animation when Reduce Motion is on.
+
+<br clear="right">
+
+## Screens
+
+<p align="center">
+  <img src="media/appstore/iphone-6.9/01-today.png" width="19%" alt="Today: Mochi and today's card">
+  <img src="media/appstore/iphone-6.9/02-predict.png" width="19%" alt="Predict the output card">
+  <img src="media/appstore/iphone-6.9/03-bug.png" width="19%" alt="Spot the bug card">
+  <img src="media/appstore/iphone-6.9/04-lesson.png" width="19%" alt="A lesson with hints">
+  <img src="media/appstore/iphone-6.9/05-progress.png" width="19%" alt="Progress with a streak calendar">
+</p>
+<p align="center">
+  <img src="media/appstore/ipad-13/01-today.png" width="49%" alt="Today on iPad">
+  <img src="media/appstore/ipad-13/04-lesson.png" width="49%" alt="A lesson on iPad with the sidebar">
+</p>
+
+## How it's built
+
+**One character, two renderers.** Mochi on the web is built in code with three.js: no model file, just geometry, morph targets for the eyes and mouth, and a custom shader. Instead of remodelling him for iOS, `tools/export-mochi.mjs` runs the web app's own geometry code under Node and writes every mesh, baked colour and morph target into a 703 KB binary. SceneKit loads that directly, so both apps draw the exact same shape, and a change on the web is one export away from the phone.
+
+**His behaviour is a port, not an imitation.** The web's `sparkBrain.ts` (moods, spring physics, blinking, gaze, petting) is ported line by line to `MochiBrain.swift`, along with the particles and the floor glow. The body's grain shader is rewritten as a Metal surface modifier.
+
+**Every answer is checked by running code.** `tools/practice.py` builds the cards from the web app's reference solutions. "Predict" answers come from actually running Python, and every planted bug is tested against 400 random inputs to prove it gives wrong answers. A card can't ship with a wrong answer key.
+
+**Progress can't conflict.** Progress is an append-only log of answers in SwiftData, and the streak, levels and mastery are worked out from it. When iCloud sync is on, two devices only ever add rows, so there is nothing to merge.
+
+**Small and quick.** No third-party code. The app is 5.4 MB, and Mochi is on screen about 0.6 s after launch. Data loads alongside the intro instead of after it.
+
+```
+Mochi/Mochi3D   SceneKit Mochi: loader, materials and shaders, brain, particles, floor
+Mochi/Content   lessons and practice cards
+Mochi/Data      SwiftData answer log, stats, Sign in with Apple, iCloud, account deletion
+Mochi/UI        Today, session, Practice, lesson, Progress, Settings, intro
+Widget          Home Screen widget
+MochiTests      Swift Testing suite
+tools           exporters, card checker, screenshots, device preview
+docs            App Review checklist, store listing, privacy, support
+```
+
+## Privacy and App Store readiness
+
+- Collects no data, has no tracking, and asks for no permissions. Privacy manifests in the app and the widget.
+- Sign in with Apple is optional and only turns on sync to your own iCloud.
+- **Delete account** is in Settings. It erases everything on the device and in iCloud, and revokes the Apple sign-in through the [web backend](https://github.com/b14ckPanther/mochi/pull/48).
+- Every App Store Review Guideline is walked through in [`docs/app-review-checklist.md`](docs/app-review-checklist.md), marked done or not applicable, with evidence.
+
+## Tests
+
+Swift Testing covers the rules people would notice if they broke:
+- how streaks start, survive the night and break;
+- levels and mastery;
+- that every lesson produces five answerable cards;
+- that no company or platform names ship in the content.
+
+CI runs the suite and a Release build on every pull request.
+
+```sh
+xcodegen generate
+xcodebuild test -project Mochi.xcodeproj -scheme Mochi -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+```
+
+## Run it
+
+Needs Xcode 27 and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`). The Xcode project is generated from `project.yml`.
 
 ```sh
 xcodegen generate
 open Mochi.xcodeproj
 ```
 
-The project file is generated from `project.yml`. Edit that, not the `.xcodeproj`.
-
-### Regenerating content from the web app
-
-Mochi's meshes and lessons come straight from the web app's code (`../OA-Tutor`, which is only read):
+To regenerate Mochi and the content from the web app (checked out next to this repo as `../OA-Tutor`):
 
 ```sh
-node tools/export-mochi.mjs      # meshes, baked shading, morph targets → Mochi/Resources/mochi.bin
-node tools/export-content.mjs    # lessons, hints, pattern cards, drills → content.json (fails on brand names)
-python3 tools/practice.py        # practice cards, each answer checked by running Python → practice.json
-python3 tools/build-site.py      # privacy and support pages → docs/site, policy → app bundle
+node tools/export-mochi.mjs      # meshes and morph targets → Mochi/Resources/mochi.bin
+node tools/export-content.mjs    # lessons, hints, pattern cards → content.json
+python3 tools/practice.py        # practice cards, each answer verified by running Python
 ```
 
-App icon and art are real renders of the 3D model. To redo them, launch the app with `-renderAssets 1` in the simulator and copy the PNGs from its Documents folder.
+<details>
+<summary><b>Installing on a device and shipping to TestFlight</b></summary>
 
-## Run on your iPhone now (no capabilities)
-
-Before the capabilities are registered, build a Device Preview. It has no Sign in with Apple, no iCloud and no App Groups; everything else works:
+**On your own iPhone before the capabilities are registered:** `tools/device-preview.sh <device-udid>` builds without Sign in with Apple, iCloud and App Groups. Install it with:
 
 ```sh
-tools/device-preview.sh <your-device-udid>
 xcrun devicectl device install app --device <udid> build/preview/Build/Products/Debug-iphoneos/Mochi.app
 ```
 
-## TestFlight
+**TestFlight:**
+1. In Xcode › Settings › Accounts, add the account for the paid developer team.
+2. Select both targets and turn on automatic signing. This registers `dev.zangeel.mochi` with Sign in with Apple, iCloud (`iCloud.dev.zangeel.mochi`) and App Groups (`group.dev.zangeel.mochi`).
+3. Create the app in App Store Connect with bundle id `dev.zangeel.mochi`.
+4. Bump `CURRENT_PROJECT_VERSION` in `project.yml`, run `xcodegen generate`, then **Product › Archive** for Any iOS Device.
+5. In the Organizer: **Distribute App › App Store Connect › Upload**.
 
-One-time setup:
+The export already answers the encryption question (`ITSAppUsesNonExemptEncryption` is `NO`). The store listing, screenshots and review notes are in [`docs/`](docs) and [`media/appstore/`](media/appstore).
 
-1. Xcode › Settings › Accounts: add the Apple Account for team KHQ29Z6A7S.
-2. Open `Mochi.xcodeproj` and select the **Mochi** target › Signing & Capabilities:
-   - team KHQ29Z6A7S, "Automatically manage signing";
-   - Xcode registers `dev.zangeel.mochi` with Sign in with Apple, iCloud (CloudKit, container `iCloud.dev.zangeel.mochi`) and App Groups (`group.dev.zangeel.mochi`).
-   - Do the same for the **MochiWidget** target (`dev.zangeel.mochi.widget`, App Groups).
-   - If the bundle id is taken, change `dev.zangeel.mochi` in `project.yml` and the entitlements, and tell the web server (`APPLE_CLIENT_ID`).
-3. In [App Store Connect](https://appstoreconnect.apple.com), go to My Apps › + › New App:
-   - iOS, name "Mochi: Coding Practice";
-   - bundle id `dev.zangeel.mochi`, SKU `mochi-ios`.
+</details>
 
-Each build:
+## Made by
 
-1. Bump `CURRENT_PROJECT_VERSION` in `project.yml`, then run `xcodegen generate`.
-2. In Xcode, choose **Any iOS Device (arm64)** as the destination, then **Product › Archive**.
-3. In the Organizer, choose **Distribute App › App Store Connect › Upload**.
-4. After processing (about 10–30 minutes), go to App Store Connect › TestFlight:
-   - add yourself under Internal Testing;
-   - install with the TestFlight app on the iPhone.
+**Nour Alden Mousa.** [Portfolio](https://zangeel.dev) · [GitHub](https://github.com/b14ckPanther) · [LinkedIn](https://www.linkedin.com/in/nouraldenmousa/)
 
-From the command line instead:
-
-```sh
-xcodebuild -project Mochi.xcodeproj -scheme Mochi -configuration Release \
-  -destination 'generic/platform=iOS' -archivePath build/Mochi.xcarchive -allowProvisioningUpdates archive
-xcodebuild -exportArchive -archivePath build/Mochi.xcarchive -exportPath build/export \
-  -exportOptionsPlist tools/ExportOptions.plist -allowProvisioningUpdates
-xcrun altool --upload-app -f build/export/Mochi.ipa -t ios --apiKey <KEY_ID> --apiIssuer <ISSUER_ID>
-```
-
-The export answers the encryption question automatically: `ITSAppUsesNonExemptEncryption` is `NO`.
-
-## App Store submission checklist
-
-- [ ] **App icon:** a single 1024 × 1024 PNG with no alpha (plus a dark variant) in `AppIcon.appiconset`. Xcode makes every smaller size.
-- [ ] **Screenshots** (in `media/appstore/`, made by `tools/screenshots.sh`):
-  - iPhone 6.9": 1320 × 2868, six images;
-  - iPad 13": 2064 × 2752, six images.
-- [ ] **Name, subtitle, keywords, description and promo text:** `docs/app-store-listing.md`.
-- [ ] **Support URL and privacy policy URL:** host `docs/site/support.html` and `docs/site/privacy.html`. Fill in `CONTACT_EMAIL` first.
-- [ ] **Category:** Education. **Price:** Free. **Age rating:** 4+ (answers in `docs/app-review-checklist.md`).
-- [ ] **App Privacy:** "Data Not Collected"; tracking: no.
-- [ ] **Export compliance:** No (already declared in Info.plist).
-- [ ] **Notes for Review:** paste from `docs/app-review-checklist.md`.
-- [ ] **Server side:** OA-Tutor PRs #48 (revoke) and #49 (app mode) are merged, and the `APPLE_*` variables are set in Vercel (`docs/apple-revoke-endpoint.md`).
-
-## Layout
-
-```
-Mochi/Mochi3D   SceneKit Mochi: loader, materials and shaders, brain, particles, floor, renderer
-Mochi/Content   lessons and practice cards
-Mochi/Data      SwiftData log of answers, stats, Sign in with Apple, iCloud, deletion
-Mochi/UI        Today, session, Practice, lesson, Progress, Settings, intro
-Widget          Home Screen widget
-tools           exporters, card checker, screenshots, device preview
-docs            review checklist, listing, privacy, support, revoke endpoint
-media           App Store screenshots and intro videos
-```
+Mochi, his design and every problem in the app are original. The MIT licence applies, the same as the web app.

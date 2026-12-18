@@ -48,6 +48,10 @@ final class Account {
             seedDemo(c)
             return (c, false)
         }
+        // SwiftData puts the stores in the app group's Application Support folder, which a fresh install doesn't have yet
+        if let group = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Coach.appGroup) {
+            try? FileManager.default.createDirectory(at: group.appending(path: "Library/Application Support"), withIntermediateDirectories: true)
+        }
         if synced {
             let cfg = ModelConfiguration("Synced", schema: schema, cloudKitDatabase: .private(cloudContainer))
             if let c = try? ModelContainer(for: schema, configurations: cfg) { return (c, false) }
