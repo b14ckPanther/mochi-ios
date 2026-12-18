@@ -7,7 +7,7 @@ struct HomeView: View {
     @Environment(\.horizontalSizeClass) private var hSize
     @Environment(\.verticalSizeClass) private var vSize
     @Environment(\.scenePhase) private var phase
-    @State private var runtime = MochiRuntime()
+    @State private var runtime = MochiStock.shared.home ?? MochiRuntime()
     @State private var mood: MochiMood = .idle
     @State private var asleep = false
     @State private var lastTouch = Date.now
@@ -56,9 +56,8 @@ struct HomeView: View {
         }
         .onAppear {
             // later launches: a quick hop into place, never blocking anything
-            if !HomeView.hopped, !reduceMotion { runtime.send { $0.hopIn() } }
-            HomeView.hopped = true
-            runtime.onEvent = { Haptics.mochi($0) }
+            if MochiStock.shared.revealed { hopOnce() }
+            runtime.onEvent = { Haptics.mochi($0); Sound.mochi($0) }
             bubble = greetingLine
             lastTouch = .now
             if let k = UserDefaults.standard.string(forKey: "shotSession") {
@@ -67,6 +66,12 @@ struct HomeView: View {
             }
         }
         .task(id: phase) { await watchSleep() }
+        .onChange(of: MochiStock.shared.revealed) { _, r in if r { hopOnce() } }
+    }
+
+    private func hopOnce() {
+        if !HomeView.hopped, !reduceMotion { runtime.send { $0.hopIn() } }
+        HomeView.hopped = true
     }
 
     // MARK: stage
