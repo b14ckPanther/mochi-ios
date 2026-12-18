@@ -46,3 +46,29 @@ targets:
         CODE_SIGN_ENTITLEMENTS: $(MOCHI_WIDGET_ENTITLEMENTS)
         MOCHI_WIDGET_ENTITLEMENTS: Widget/Widget.entitlements
         SKIP_INSTALL: YES
+  MochiTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: MochiTests
+    dependencies:
+      - target: Mochi
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.zangeel.mochi.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+schemes:
+  Mochi:
+    build:
+      targets:
+        Mochi: all
+        MochiWidget: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - MochiTests
+    archive:
+      config: Release
