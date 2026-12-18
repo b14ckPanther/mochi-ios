@@ -7,6 +7,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
     @AppStorage("haptics") private var haptics = true
+    @AppStorage("sounds") private var sounds = true
     @State private var confirmDelete = false
     @State private var confirmErase = false
     @State private var deleteNote: String?
@@ -50,6 +51,7 @@ struct SettingsView: View {
                 }
 
                 Section("Feel") {
+                    Toggle("Sounds", isOn: $sounds)
                     Toggle("Haptics", isOn: $haptics)
                 }
 

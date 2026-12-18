@@ -114,7 +114,7 @@ final class MochiRuntime: NSObject, SCNSceneRendererDelegate, @unchecked Sendabl
         skyNode.light = sky
         root.addChildNode(skyNode)
 
-        scene.lightingEnvironment.contents = Self.environment()
+        scene.lightingEnvironment.contents = Self.envMap
         scene.lightingEnvironment.intensity = MochiLook.env
 
         let cam = SCNCamera()
@@ -146,6 +146,8 @@ final class MochiRuntime: NSObject, SCNSceneRendererDelegate, @unchecked Sendabl
     var cameraDistance: Float { simd_distance(cameraNode.simdPosition, lookAt) }
 
     /// An equirectangular stand-in for the web's Lightformers: soft warm panels on a near-black room.
+    nonisolated(unsafe) private static let envMap = environment()
+
     private static func environment() -> UIImage {
         let w = 256, h = 128
         let r = UIGraphicsImageRenderer(size: CGSize(width: w, height: h), format: {
